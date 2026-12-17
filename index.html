@@ -471,7 +471,7 @@ function quiz(){
     const all=pool(),qs=shuf(src()).slice(0,10).map(w=>{
       const dir=Math.random()<.5;
       const t0=w[1].split(',')[0].trim().toLowerCase(),wrong=[],seen=new Set([t0]);
-      for(const x of shuf(all)){const t=x[1].split(',')[0].trim().toLowerCase();if(x===w||key(x)==key(w)||seen.has(t))continue;seen.add(t);wrong.push(x);if(wrong.length==3)break}
+      for(const x of shuf(all)){const t=x[1].split(',')[0].trim().toLowerCase();if(x===w||key(x)==key(w)||x[0].toLowerCase()==w[0].toLowerCase()||seen.has(t))continue;seen.add(t);wrong.push(x);if(wrong.length==3)break}
       return{w,dir,opts:shuf([w].concat(wrong))};
     });
     ses={qs,i:0,ok:0,ans:null};
@@ -665,60 +665,60 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden){flush();if
 
 /* ---------- ONBOARDING ---------- */
 const TESTS=[
-[["She ___ a student.",["am","is","are","be"],1],
-["I ___ coffee every morning.",["drink","drinks","drinking","drunk"],0],
-["Which word means “köpek”?",["cat","dog","bird","fish"],1],
-["Yesterday we ___ to the cinema.",["go","goes","went","gone"],2],
+[["She ___ a student.",["is","be","am","are"],0],
+["I ___ coffee every morning.",["drinks","drunk","drinking","drink"],3],
+["Which word means “köpek”?",["cat","bird","dog","fish"],2],
+["Yesterday we ___ to the cinema.",["gone","went","goes","go"],1],
 ["There aren't ___ apples in the bag.",["some","any","a","much"],1],
-["My brother is ___ than me.",["tall","taller","tallest","more tall"],1],
-["If it rains tomorrow, we ___ at home.",["stay","will stay","would stay","stayed"],1],
-["I have lived here ___ 2015.",["for","since","from","during"],1],
-["You ___ smoke in the hospital. It is forbidden.",["must","mustn't","don't have to","needn't"],1],
-["He asked me where ___.",["I lived","did I live","do I live","I do live"],0],
-["The book ___ by millions of people.",["read","is reading","has been read","has read"],2],
-["She is the woman ___ car was stolen.",["who","whose","which","that"],1],
-["If I ___ more time, I would learn another language.",["have","had","will have","would have"],1],
-["The report ___ by the time we arrived.",["was finished","had been finished","has finished","finishes"],1],
-["Despite ___ tired, she kept working.",["be","being","was","she was"],1],
-["Hardly ___ the door when the phone rang.",["he had opened","had he opened","he opened","did he open"],1],
-["Her explanation was so ___ that nobody could follow it.",["lucid","obscure","brief","candid"],1],
-["I wish I ___ that email yesterday.",["didn't send","hadn't sent","wouldn't send","haven't sent"],1]],
-[["My name ___ Ayşe.",["am","is","are","be"],1],
-["Which word means “elma”?",["apple","orange","milk","bread"],0],
-["They ___ at home now.",["is","am","are","be"],2],
-["I'm going to the bank ___ money.",["for get","to get","get","getting"],1],
-["She ___ TV when I called.",["watches","watched","was watching","has watched"],2],
-["This is the ___ film I have ever seen.",["good","better","best","goodest"],2],
-["I ___ to Paris twice.",["have been","was","am","go"],0],
-["If I were you, I ___ that job.",["take","would take","will take","took"],1],
-["He is used to ___ up early.",["get","getting","got","gets"],1],
-["I'd rather you ___ smoke here.",["don't","didn't","won't","not"],1],
-["The meeting ___ because of the storm.",["cancelled","was cancelled","has cancel","cancel"],1],
-["She said she ___ the film before.",["saw","had seen","has seen","sees"],1],
-["By next year, I ___ here for ten years.",["will work","will have worked","have worked","biz"],1],
-["He denied ___ the money.",["to take","taking","take","took"],1],
-["Not only ___ late, but he also forgot the files.",["he was","was he","did he","he did"],1],
-["The policy was widely ___ as ineffective.",["deemed","deeming","deem","deems"],0],
-["Had I known, I ___ differently.",["would act","would have acted","acted","had acted"],1],
-["She was ___ to the idea of moving abroad.",["averse","adverse","aversion","averted"],0]],
-[["I have two ___.",["brother","brothers","brother's","a brother"],1],
-["Which word means “su”?",["water","wine","tea","juice"],0],
-["___ you like pizza?",["Do","Does","Are","Is"],0],
-["There ___ a lot of people in the park yesterday.",["is","are","was","were"],3],
-["I can't come ___ I'm busy.",["because","but","so","or"],0],
-["How ___ water do you drink a day?",["many","much","long","often"],1],
-["He ___ in London since 2010.",["lives","lived","has lived","is living"],2],
-["I'm not sure, but it ___ rain later.",["might","must","should have","can't"],0],
-["The film was so boring ___ I fell asleep.",["that","than","as","which"],0],
+["My brother is ___ than me.",["taller","tallest","tall","more tall"],0],
+["If it rains tomorrow, we ___ at home.",["would stay","stay","stayed","will stay"],3],
+["I have lived here ___ 2015.",["during","for","since","from"],2],
+["You ___ smoke in the hospital. It is forbidden.",["needn't","don't have to","mustn't","must"],2],
+["He asked me where ___.",["did I live","I lived","do I live","I do live"],1],
+["The book ___ by millions of people.",["has been read","is reading","has read","read"],0],
+["She is the woman ___ car was stolen.",["which","who","that","whose"],3],
+["If I ___ more time, I would learn another language.",["will have","would have","have","had"],3],
+["The report ___ by the time we arrived.",["was finished","has finished","had been finished","finishes"],2],
+["Despite ___ tired, she kept working.",["she was","being","be","was"],1],
+["Hardly ___ the door when the phone rang.",["had he opened","he opened","he had opened","did he open"],0],
+["Her explanation was so ___ that nobody could follow it.",["obscure","brief","candid","lucid"],0],
+["I wish I ___ that email yesterday.",["didn't send","haven't sent","wouldn't send","hadn't sent"],3]],
+[["My name ___ Ayşe.",["are","am","is","be"],2],
+["Which word means “elma”?",["milk","apple","orange","bread"],1],
+["They ___ at home now.",["are","is","be","am"],0],
+["I'm going to the bank ___ money.",["get","for get","getting","to get"],3],
+["She ___ TV when I called.",["watches","has watched","watched","was watching"],3],
+["This is the ___ film I have ever seen.",["better","good","best","goodest"],2],
+["I ___ to Paris twice.",["go","have been","was","am"],1],
+["If I were you, I ___ that job.",["would take","will take","take","took"],0],
+["He is used to ___ up early.",["getting","got","get","gets"],0],
+["I'd rather you ___ smoke here.",["not","don't","won't","didn't"],3],
+["The meeting ___ because of the storm.",["cancelled","cancel","was cancelled","has cancel"],2],
+["She said she ___ the film before.",["sees","had seen","saw","has seen"],1],
+["By next year, I ___ here for ten years.",["have worked","will have worked","work","will work"],1],
+["He denied ___ the money.",["taking","take","to take","took"],0],
+["Not only ___ late, but he also forgot the files.",["did he","he did","he was","was he"],3],
+["The policy was widely ___ ineffective.",["deems","deeming","deemed","deem"],2],
+["Had I known, I ___ differently.",["acted","would act","would have acted","had acted"],2],
+["She was ___ to the idea of moving abroad.",["adverse","averse","averted","aversion"],1]],
+[["I have two ___.",["brothers","brother","a brother","brother's"],0],
+["Which word means “su”?",["juice","tea","wine","water"],3],
+["___ you like pizza?",["Does","Is","Do","Are"],2],
+["There ___ a lot of people in the park yesterday.",["was","were","is","are"],1],
+["I can't come ___ I'm busy.",["but","because","or","so"],1],
+["How ___ water do you drink a day?",["much","often","long","many"],0],
+["He ___ in London since 2010.",["lives","lived","is living","has lived"],3],
+["I'm not sure, but it ___ rain later.",["can't","should have","might","must"],2],
+["The film was so boring ___ I fell asleep.",["which","than","that","as"],2],
 ["I look forward to ___ you.",["see","seeing","saw","seen"],1],
-["The more you practice, ___ you get.",["the better","better","the best","best"],0],
-["This is the hotel ___ we stayed last summer.",["where","which","who","what"],0],
-["If she ___ harder, she would have passed.",["studied","had studied","studies","would study"],1],
-["I'd like to ___ a complaint about the service.",["do","make","take","give"],1],
-["It's high time we ___ a decision.",["make","made","will make","would make"],1],
-["The new law will ___ into force next month.",["come","go","get","take"],0],
-["He is renowned ___ his generosity.",["for","of","with","by"],0],
-["Seldom ___ such a beautiful view.",["I have seen","have I seen","I had seen","I did see"],1]]
+["The more you practice, ___ you get.",["the better","best","the best","better"],0],
+["This is the hotel ___ we stayed last summer.",["who","which","what","where"],3],
+["If she ___ harder, she would have passed.",["would study","studies","studied","had studied"],3],
+["I'd like to ___ a complaint about the service.",["do","take","make","give"],2],
+["It's high time we ___ a decision.",["make","made","would make","will make"],1],
+["We need to ___ with a solution before Friday.",["come up","run up","give up","put up"],0],
+["He is renowned ___ his generosity.",["for","with","by","of"],0],
+["Seldom ___ such a beautiful view.",["I have seen","I did see","I had seen","have I seen"],3]]
 ];
 const NQ=18;
 const LDESC={A1:"Başlangıç: temel kelimelerle ve basit cümlelerle başlıyoruz.",A2:"Temel: basit günlük konuşmalar için bir tabanın var.",B1:"Orta: günlük konularda derdini anlatabiliyorsun.","B1+":"Orta+: konuşmayı sürdürüyor, görüşünü açıklayabiliyorsun.",B2:"Orta üstü: akıcı konuşmaya yakınsın.",C1:"İleri: karmaşık metinleri ve fikirleri rahat kullanıyorsun."};
@@ -823,7 +823,617 @@ addEventListener('keydown',e=>{
     if(/^[1-4]$/.test(e.key)){const b=document.querySelector('.opt[data-i="'+(e.key-1)+'"]');if(b&&!b.disabled){b.click();e.preventDefault()}}
     if(e.key=='Enter')c('nx')}
   if(tab=='type'&&!inp&&e.key=='Enter')c('nx')});
-Promise.resolve().then(()=>fetch('words.json')).then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{const h=new Set(SEED.map(key));d.forEach(w=>{if(!h.has(w[0]))SEED.push(w)})}).catch(()=>{}).then(()=>{initCaps();if(S.profile){render()}else{startOB()}});
+const CORE=`#A1
+I|ben|pron|I am a student.
+you|sen, siz|pron|You are my friend.
+he|o (erkek)|pron|He is my brother.
+she|o (kadın)|pron|She is my sister.
+we|biz|pron|We are at home.
+they|onlar|pron|They are happy.
+this|bu|pron|This is my book.
+that|şu, o|pron|That is a big house.
+who|kim|pron|Who is that man?
+what|ne|pron|What is your name?
+where|nerede|adv|Where is the bank?
+when|ne zaman|adv|When is the lesson?
+why|neden|adv|Why are you sad?
+how|nasıl|adv|How are you?
+yes|evet|intj|Yes, I like it.
+no|hayır|intj|No, thank you.
+please|lütfen|intj|Please sit down.
+thanks|teşekkürler|intj|Thanks for your help.
+hello|merhaba|intj|Hello, my name is Ali.
+goodbye|hoşça kal|intj|Goodbye, see you tomorrow.
+sorry|üzgün, pardon|adj|I am sorry I am late.
+and|ve|conj|I like tea and coffee.
+but|ama|conj|I am tired but happy.
+or|veya|conj|Tea or coffee?
+because|çünkü|conj|I stay home because it rains.
+in|içinde|prep|The cat is in the box.
+on|üstünde|prep|The book is on the table.
+under|altında|prep|The dog is under the table.
+at|-de, -da (yerde)|prep|I am at school.
+to|-e, -a (yönelme)|prep|I go to school.
+from|-den, -dan|prep|I am from Turkey.
+with|ile, birlikte|prep|I live with my family.
+for|için|prep|This gift is for you.
+near|yakın|prep|The shop is near my house.
+am|-im (olmak)|v|I am ten years old.
+is|-dir (olmak)|v|She is a teacher.
+are|-sin, -iz, -ler (olmak)|v|We are friends.
+have|sahip olmak|v|I have a car.
+do|yapmak|v|I do my homework.
+go|gitmek|v|I go to work by bus.
+come|gelmek|v|Come here, please.
+eat|yemek yemek|v|We eat bread for breakfast.
+drink|içmek|v|I drink water.
+sleep|uyumak|v|I sleep eight hours.
+read|okumak|v|I read a book every night.
+write|yazmak|v|Write your name here.
+speak|konuşmak|v|I speak English.
+listen|dinlemek|v|Listen to the teacher.
+look|bakmak|v|Look at the picture.
+see|görmek|v|I see a bird.
+like|sevmek, hoşlanmak|v|I like pizza.
+love|sevmek, aşık olmak|v|I love my mother.
+want|istemek|v|I want some water.
+need|ihtiyacı olmak|v|I need a pen.
+know|bilmek|v|I know his name.
+live|yaşamak, oturmak|v|I live in Izmir.
+work|çalışmak|v|My father works in a bank.
+play|oynamak|v|The children play in the park.
+run|koşmak|v|I run every morning.
+walk|yürümek|v|I walk to school.
+buy|satın almak|v|I buy bread every day.
+open|açmak|v|Open the door, please.
+close|kapatmak|v|Close the window.
+give|vermek|v|Give me the book.
+take|almak, götürmek|v|Take your bag.
+make|yapmak, üretmek|v|I make tea.
+help|yardım etmek|v|Can you help me?
+wait|beklemek|v|Wait for me here.
+sit|oturmak|v|Sit on the chair.
+stand|ayakta durmak|v|Stand up, please.
+ask|sormak|v|Ask your teacher.
+answer|cevap vermek|v|Answer the question.
+learn|öğrenmek|v|I learn English.
+teach|öğretmek|v|She teaches math.
+cook|yemek pişirmek|v|My mother cooks dinner.
+swim|yüzmek|v|I swim in the sea.
+sing|şarkı söylemek|v|She sings very well.
+dance|dans etmek|v|We dance at the party.
+father|baba|n|My father is a doctor.
+mother|anne|n|My mother is at home.
+brother|erkek kardeş, abi|n|I have one brother.
+sister|kız kardeş, abla|n|My sister is nine.
+son|oğul|n|Their son is five.
+daughter|kız evlat|n|Her daughter is a student.
+family|aile|n|I love my family.
+friend|arkadaş|n|He is my best friend.
+man|adam, erkek|n|The man is tall.
+woman|kadın|n|The woman is a nurse.
+boy|erkek çocuk|n|The boy has a ball.
+girl|kız çocuk|n|The girl is reading.
+child|çocuk|n|The child is asleep.
+baby|bebek|n|The baby is crying.
+teacher|öğretmen|n|My teacher is kind.
+student|öğrenci|n|He is a good student.
+doctor|doktor|n|The doctor is in the hospital.
+name|isim, ad|n|My name is Ayşe.
+house|ev|n|Our house is small.
+home|ev, yuva|n|I am at home.
+room|oda|n|My room is clean.
+door|kapı|n|Close the door.
+window|pencere|n|Open the window.
+table|masa|n|The cup is on the table.
+chair|sandalye|n|Sit on this chair.
+bed|yatak|n|I go to bed at ten.
+kitchen|mutfak|n|Mom is in the kitchen.
+school|okul|n|I go to school by bus.
+class|sınıf, ders|n|Our class starts at nine.
+book|kitap|n|This book is good.
+pen|kalem|n|Do you have a pen?
+bag|çanta|n|My bag is heavy.
+city|şehir|n|Istanbul is a big city.
+street|sokak, cadde|n|The street is quiet.
+shop|dükkân, mağaza|n|The shop is open.
+bank|banka|n|The bank is near here.
+hospital|hastane|n|My aunt works at a hospital.
+park|park|n|We play in the park.
+car|araba|n|My father has a red car.
+bus|otobüs|n|I take the bus to work.
+train|tren|n|The train is late.
+bike|bisiklet|n|I ride my bike to school.
+water|su|n|I drink water every day.
+food|yiyecek|n|The food is good.
+bread|ekmek|n|I eat bread for breakfast.
+milk|süt|n|I drink milk in the morning.
+tea|çay|n|I drink tea after dinner.
+coffee|kahve|n|Do you want coffee?
+egg|yumurta|n|I eat an egg for breakfast.
+apple|elma|n|The apple is red.
+fish|balık|n|We eat fish on Fridays.
+meat|et|n|I do not eat meat.
+rice|pirinç, pilav|n|We have rice for dinner.
+breakfast|kahvaltı|n|Breakfast is at seven.
+lunch|öğle yemeği|n|We have lunch at noon.
+dinner|akşam yemeği|n|Dinner is ready.
+day|gün|n|It is a nice day.
+night|gece|n|The night is dark.
+morning|sabah|n|Good morning!
+evening|akşam|n|I study in the evening.
+today|bugün|adv|Today is Monday.
+tomorrow|yarın|adv|See you tomorrow.
+yesterday|dün|adv|I was at home yesterday.
+week|hafta|n|There are seven days in a week.
+month|ay|n|January is the first month.
+year|yıl|n|This year I am ten.
+time|zaman, saat|n|What time is it?
+now|şimdi|adv|I am busy now.
+always|her zaman|adv|I always drink tea.
+never|asla, hiç|adv|I never eat fish.
+sometimes|bazen|adv|Sometimes we walk to school.
+big|büyük|adj|It is a big dog.
+small|küçük|adj|I have a small room.
+long|uzun|adj|She has long hair.
+short|kısa|adj|The film is short.
+tall|uzun boylu|adj|My brother is tall.
+old|yaşlı, eski|adj|My grandfather is old.
+new|yeni|adj|I have a new phone.
+young|genç|adj|She is a young teacher.
+good|iyi|adj|This is a good book.
+bad|kötü|adj|The weather is bad.
+happy|mutlu|adj|I am happy today.
+sad|üzgün|adj|Why are you sad?
+hot|sıcak|adj|The soup is hot.
+cold|soğuk|adj|The water is cold.
+easy|kolay|adj|The test is easy.
+hard|zor, sert|adj|This exercise is hard.
+fast|hızlı|adj|The car is fast.
+slow|yavaş|adj|The bus is slow.
+clean|temiz|adj|My room is clean.
+dirty|kirli|adj|His shoes are dirty.
+beautiful|güzel|adj|The garden is beautiful.
+tired|yorgun|adj|I am tired.
+hungry|aç|adj|I am hungry.
+rich|zengin|adj|He is a rich man.
+poor|fakir|adj|They are poor.
+red|kırmızı|adj|I like the red shirt.
+blue|mavi|adj|The sky is blue.
+green|yeşil|adj|The grass is green.
+black|siyah|adj|I have a black cat.
+white|beyaz|adj|The snow is white.
+one|bir|num|I have one sister.
+two|iki|num|I have two cats.
+three|üç|num|There are three books.
+four|dört|num|We have four chairs.
+five|beş|num|I am five years old.
+ten|on|num|I have ten fingers.
+hundred|yüz|num|One hundred people came.
+very|çok|adv|The soup is very hot.
+too|de, da; fazla|adv|I like tea too.
+here|burada|adv|Come here.
+there|orada|adv|The book is there.
+#A2
+afraid|korkmuş|adj|I am afraid of dogs.
+angry|kızgın|adj|He is angry with me.
+bored|sıkılmış|adj|I am bored at home.
+busy|meşgul|adj|She is busy today.
+careful|dikkatli|adj|Be careful on the road.
+cheap|ucuz|adj|The shirt is cheap.
+expensive|pahalı|adj|This phone is expensive.
+dangerous|tehlikeli|adj|The road is dangerous.
+different|farklı|adj|My bag is different from yours.
+difficult|zor|adj|English is difficult for me.
+empty|boş|adj|The box is empty.
+full|dolu, tok|adj|The glass is full.
+famous|ünlü|adj|He is a famous singer.
+free|bedava, serbest|adj|The ticket is free.
+healthy|sağlıklı|adj|Fruit is healthy.
+important|önemli|adj|Sleep is important.
+interesting|ilginç|adj|The film is interesting.
+late|geç|adj|I am late for class.
+early|erken|adj|I get up early.
+lazy|tembel|adj|My cat is lazy.
+lucky|şanslı|adj|You are lucky.
+nice|hoş, güzel|adj|She is a nice person.
+quiet|sessiz|adj|The library is quiet.
+loud|gürültülü, yüksek sesli|adj|The music is too loud.
+ready|hazır|adj|Dinner is ready.
+right|doğru, sağ|adj|Your answer is right.
+wrong|yanlış|adj|This answer is wrong.
+safe|güvenli|adj|The city is safe.
+sick|hasta|adj|I am sick today.
+strong|güçlü|adj|He is very strong.
+weak|zayıf|adj|The tea is weak.
+sure|emin|adj|I am sure about it.
+true|doğru, gerçek|adj|The story is true.
+usual|olağan|adj|It is a usual day.
+wet|ıslak|adj|My hair is wet.
+dry|kuru|adj|The towel is dry.
+heavy|ağır|adj|The box is heavy.
+light|hafif; ışık|adj|The bag is light.
+dark|karanlık|adj|The room is dark.
+warm|ılık, sıcak|adj|The weather is warm.
+cool|serin|adj|The evening is cool.
+sweet|tatlı|adj|The cake is sweet.
+salty|tuzlu|adj|The soup is salty.
+fresh|taze|adj|The bread is fresh.
+ago|önce|adv|I met him two years ago.
+already|zaten, çoktan|adv|I have already eaten.
+also|ayrıca, de|adv|She also speaks French.
+again|tekrar|adv|Please say it again.
+almost|neredeyse|adv|It is almost ten.
+away|uzakta|adv|He lives far away.
+quickly|çabuk|adv|Eat quickly.
+slowly|yavaşça|adv|Please speak slowly.
+usually|genellikle|adv|I usually walk to work.
+often|sık sık|adv|I often visit my aunt.
+together|birlikte|adv|We study together.
+maybe|belki|adv|Maybe it will rain.
+just|sadece, az önce|adv|I have just arrived.
+still|hâlâ|adv|He is still asleep.
+soon|yakında|adv|The train will come soon.
+only|sadece|adv|I have only one brother.
+really|gerçekten|adv|I really like this song.
+enough|yeterli|adv|I have enough money.
+about|hakkında; yaklaşık|prep|This book is about animals.
+after|-den sonra|prep|Call me after lunch.
+before|-den önce|prep|Wash your hands before dinner.
+between|arasında|prep|The bank is between the shop and the park.
+behind|arkasında|prep|The cat is behind the door.
+during|sırasında|prep|Do not talk during the film.
+without|-sız, olmadan|prep|I drink tea without sugar.
+until|-e kadar|prep|Wait until Monday.
+through|içinden|prep|We walked through the park.
+across|karşısında, karşıdan karşıya|prep|The bank is across the street.
+along|boyunca|prep|We walked along the river.
+against|karşı|prep|He is against the plan.
+into|içine|prep|She went into the room.
+if|eğer|conj|If it rains, I stay home.
+while|iken|conj|I read while I eat.
+so|bu yüzden|conj|I was tired, so I slept.
+than|-den, -dan (karşılaştırma)|conj|He is taller than me.
+arrive|varmak, ulaşmak|v|The train arrives at six.
+leave|ayrılmak, bırakmak|v|I leave home at eight.
+begin|başlamak|v|The film begins at nine.
+finish|bitirmek|v|I finish work at five.
+stop|durmak, durdurmak|v|The bus stops here.
+start|başlamak|v|The class starts at ten.
+change|değiştirmek|v|I want to change my shirt.
+choose|seçmek|v|Choose a color.
+carry|taşımak|v|Can you carry this bag?
+catch|yakalamak|v|Catch the ball.
+call|aramak, çağırmak|v|I call my mother every day.
+cry|ağlamak|v|The baby cries at night.
+decide|karar vermek|v|I decide to stay.
+draw|çizmek|v|She draws pictures.
+dream|rüya görmek, hayal etmek|v|I dream about the sea.
+enjoy|keyfini çıkarmak|v|I enjoy music.
+explain|açıklamak|v|Please explain the rule.
+fall|düşmek|v|Leaves fall in autumn.
+feel|hissetmek|v|I feel tired.
+find|bulmak|v|I cannot find my keys.
+forget|unutmak|v|Do not forget your bag.
+remember|hatırlamak|v|I remember her name.
+hear|duymak|v|I can hear a bird.
+hope|ummak|v|I hope you are well.
+invite|davet etmek|v|I invite you to my party.
+join|katılmak|v|Join us for dinner.
+keep|tutmak, saklamak|v|Keep the change.
+kiss|öpmek|v|She kisses her baby.
+laugh|gülmek|v|We laugh at his jokes.
+lose|kaybetmek|v|I lose my keys often.
+meet|tanışmak, buluşmak|v|Nice to meet you.
+miss|özlemek, kaçırmak|v|I miss my family.
+move|taşınmak, hareket etmek|v|We move to a new house.
+pay|ödemek|v|I pay by card.
+pick|seçmek, toplamak|v|Pick a card.
+plan|planlamak|v|We plan a trip.
+point|işaret etmek|v|She points at the door.
+pull|çekmek|v|Pull the door.
+push|itmek|v|Push the door.
+put|koymak|v|Put the book on the desk.
+rain|yağmur yağmak|v|It rains in winter.
+reach|ulaşmak|v|I cannot reach the shelf.
+rest|dinlenmek|v|I rest after lunch.
+ride|binmek (at, bisiklet)|v|I ride a bike.
+say|söylemek|v|Say hello to him.
+tell|söylemek, anlatmak|v|Tell me a story.
+send|göndermek|v|Send me a message.
+share|paylaşmak|v|I share my room with my sister.
+show|göstermek|v|Show me your photo.
+smile|gülümsemek|v|She smiles at me.
+spend|harcamak, geçirmek|v|I spend money on books.
+study|ders çalışmak|v|I study at night.
+travel|seyahat etmek|v|I like to travel.
+try|denemek|v|Try this cake.
+turn|dönmek|v|Turn left at the corner.
+use|kullanmak|v|I use a computer at work.
+visit|ziyaret etmek|v|We visit my aunt on Sundays.
+wake|uyanmak|v|I wake up at seven.
+wash|yıkamak|v|Wash your hands.
+wear|giymek|v|She wears a blue dress.
+win|kazanmak|v|Our team wins today.
+worry|endişelenmek|v|Do not worry.
+airport|havalimanı|n|The airport is far from the city.
+animal|hayvan|n|A cat is an animal.
+autumn|sonbahar|n|Leaves fall in autumn.
+beach|plaj|n|We go to the beach in summer.
+birthday|doğum günü|n|Today is my birthday.
+body|vücut|n|Your body needs water.
+camera|kamera, fotoğraf makinesi|n|I have a new camera.
+cinema|sinema|n|Let's go to the cinema.
+clothes|kıyafetler|n|I buy new clothes.
+country|ülke|n|Turkey is a beautiful country.
+cousin|kuzen|n|My cousin lives in Ankara.
+dictionary|sözlük|n|I use a dictionary.
+dog|köpek|n|My dog is very friendly.
+cat|kedi|n|The cat is on the sofa.
+end|son|n|The end of the film was sad.
+exam|sınav|n|I have an exam tomorrow.
+farm|çiftlik|n|They live on a farm.
+flower|çiçek|n|She gave me a flower.
+fruit|meyve|n|I eat fruit every day.
+vegetable|sebze|n|Eat more vegetables.
+garden|bahçe|n|We have a small garden.
+gift|hediye|n|This is a gift for you.
+hand|el|n|Wash your hands.
+head|baş, kafa|n|My head hurts.
+heart|kalp|n|He has a kind heart.
+holiday|tatil|n|We go on holiday in July.
+hotel|otel|n|We stay at a hotel.
+idea|fikir|n|That is a good idea.
+island|ada|n|We visit an island.
+job|iş|n|He has a good job.
+key|anahtar|n|I lost my key.
+language|dil|n|English is a useful language.
+letter|mektup, harf|n|I write a letter to my friend.
+library|kütüphane|n|I study in the library.
+lesson|ders|n|The lesson starts at nine.
+map|harita|n|Look at the map.
+market|pazar, market|n|We buy fruit at the market.
+message|mesaj|n|I got your message.
+money|para|n|I have no money.
+mountain|dağ|n|We climb the mountain.
+museum|müze|n|We visit the museum.
+music|müzik|n|I listen to music.
+newspaper|gazete|n|My father reads the newspaper.
+number|numara, sayı|n|What is your phone number?
+people|insanlar|n|Many people live here.
+phone|telefon|n|My phone is new.
+picture|resim, fotoğraf|n|She draws a picture.
+place|yer|n|This is a nice place.
+plane|uçak|n|The plane is late.
+problem|sorun|n|I have a problem.
+question|soru|n|I have a question.
+restaurant|restoran|n|We eat at a restaurant.
+river|nehir|n|The river is long.
+road|yol|n|The road is long.
+sea|deniz|n|We swim in the sea.
+shirt|gömlek|n|He wears a white shirt.
+shoes|ayakkabı|n|My shoes are new.
+summer|yaz|n|It is hot in summer.
+winter|kış|n|It is cold in winter.
+spring|ilkbahar|n|Flowers bloom in spring.
+sun|güneş|n|The sun is hot.
+story|hikâye|n|I read a story to my son.
+supermarket|süpermarket|n|I go to the supermarket.
+ticket|bilet|n|I have two tickets.
+town|kasaba, şehir|n|He lives in a small town.
+trip|gezi|n|We go on a trip.
+weather|hava durumu|n|The weather is nice.
+word|kelime|n|I learn ten words a day.
+world|dünya|n|The world is big.
+#B1
+achieve|başarmak|v|She worked hard to achieve her goal.
+admit|kabul etmek, itiraf etmek|v|He admitted that he was wrong.
+advise|tavsiye etmek|v|The doctor advised me to rest.
+agree|aynı fikirde olmak|v|I agree with you.
+allow|izin vermek|v|They do not allow pets here.
+announce|duyurmak|v|The teacher announced the results.
+apologize|özür dilemek|v|I apologize for being late.
+appear|görünmek, ortaya çıkmak|v|A cat appeared at the door.
+argue|tartışmak|v|They argue about money.
+attend|katılmak, devam etmek|v|I attend English classes.
+avoid|kaçınmak|v|Try to avoid sugar.
+belong|ait olmak|v|This book belongs to me.
+borrow|ödünç almak|v|Can I borrow your pen?
+lend|ödünç vermek|v|Can you lend me ten liras?
+cancel|iptal etmek|v|They cancelled the meeting.
+compare|karşılaştırmak|v|Compare the two prices.
+complain|şikâyet etmek|v|He complains about the food.
+consider|düşünmek, göz önünde bulundurmak|v|I consider moving to another city.
+continue|devam etmek|v|Please continue reading.
+create|yaratmak, oluşturmak|v|She creates beautiful pictures.
+describe|tarif etmek, anlatmak|v|Describe your best friend.
+destroy|yok etmek|v|The fire destroyed the house.
+develop|geliştirmek, gelişmek|v|The company develops new apps.
+discover|keşfetmek|v|He discovered a new road.
+discuss|tartışmak, görüşmek|v|We discuss the plan today.
+earn|kazanmak (para)|v|She earns a good salary.
+encourage|cesaretlendirmek|v|My parents encourage me.
+escape|kaçmak|v|The bird escaped from its cage.
+expect|beklemek, ummak|v|I expect him at six.
+fix|onarmak|v|He fixes bikes.
+improve|geliştirmek, iyileşmek|v|I want to improve my English.
+increase|artmak, artırmak|v|Prices increase every year.
+reduce|azaltmak|v|We must reduce waste.
+introduce|tanıştırmak, tanıtmak|v|Let me introduce my friend.
+manage|başarmak, yönetmek|v|I managed to finish on time.
+mention|bahsetmek|v|He did not mention the price.
+notice|fark etmek|v|I noticed a small mistake.
+offer|teklif etmek|v|They offered me a job.
+prefer|tercih etmek|v|I prefer tea to coffee.
+prepare|hazırlamak|v|She prepares dinner.
+promise|söz vermek|v|I promise to call you.
+protect|korumak|v|Wear a hat to protect your head.
+provide|sağlamak|v|The hotel provides breakfast.
+realize|fark etmek, anlamak|v|I realized I had no money.
+recommend|önermek|v|I recommend this restaurant.
+refuse|reddetmek|v|He refused my offer.
+regret|pişman olmak|v|I regret saying that.
+repeat|tekrarlamak|v|Please repeat the question.
+replace|yerini almak, değiştirmek|v|We replaced the old chair.
+require|gerektirmek|v|This job requires English.
+respond|yanıt vermek|v|She did not respond to my email.
+save|kurtarmak; biriktirmek|v|I save money every month.
+suggest|önermek|v|I suggest we go home.
+suppose|sanmak|v|I suppose you are right.
+survive|hayatta kalmak|v|Only two people survived.
+trust|güvenmek|v|I trust my friends.
+warn|uyarmak|v|He warned me about the dog.
+wonder|merak etmek|v|I wonder where he is.
+ability|yetenek|n|She has the ability to learn fast.
+accident|kaza|n|He had a car accident.
+advantage|avantaj|n|Speaking English is an advantage.
+disadvantage|dezavantaj|n|Living far away is a disadvantage.
+advice|tavsiye, öğüt|n|Thank you for your advice.
+adventure|macera|n|The trip was a big adventure.
+agreement|anlaşma|n|They signed an agreement.
+attitude|tutum|n|He has a positive attitude.
+audience|seyirci|n|The audience clapped loudly.
+average|ortalama|n|The average age is twenty.
+benefit|yarar, fayda|n|Exercise has many benefits.
+career|kariyer|n|She has a successful career.
+challenge|zorluk, meydan okuma|n|Learning a language is a challenge.
+chance|şans, fırsat|n|Give me a chance.
+community|topluluk|n|Our community is friendly.
+competition|yarışma, rekabet|n|She won the competition.
+condition|durum, şart|n|The car is in good condition.
+confidence|özgüven|n|She speaks with confidence.
+consequence|sonuç|n|Bad weather has consequences.
+cost|maliyet, fiyat|n|The cost of food is high.
+culture|kültür|n|Turkish culture is rich.
+custom|gelenek|n|It is a local custom.
+damage|hasar|n|The storm caused damage.
+danger|tehlike|n|The children are in danger.
+decision|karar|n|It was a hard decision.
+degree|derece, diploma|n|He has a degree in law.
+difference|fark|n|I see no difference.
+disease|hastalık|n|Heart disease is common.
+distance|mesafe|n|The distance is ten kilometers.
+education|eğitim|n|Education is important.
+effect|etki|n|The medicine has a good effect.
+effort|çaba|n|She puts a lot of effort into her work.
+emotion|duygu|n|He showed no emotion.
+environment|çevre|n|We must protect the environment.
+equipment|ekipman|n|The gym has new equipment.
+event|olay, etkinlik|n|The event starts at eight.
+experience|deneyim|n|I have no experience.
+experiment|deney|n|We did an experiment in class.
+fear|korku|n|He has a fear of heights.
+feature|özellik|n|This phone has many features.
+final|final, sonuç|n|The final is on Sunday.
+fashion|moda|n|She loves fashion.
+fault|hata, kusur|n|It was not my fault.
+fuel|yakıt|n|The car needs fuel.
+goal|hedef, gol|n|My goal is to learn English.
+government|hükümet|n|The government made a new law.
+growth|büyüme|n|The growth of the city is fast.
+habit|alışkanlık|n|Smoking is a bad habit.
+health|sağlık|n|Health is more important than money.
+height|yükseklik, boy|n|What is your height?
+history|tarih|n|I like history.
+income|gelir|n|His income is low.
+industry|sanayi|n|The car industry is big.
+information|bilgi|n|I need more information.
+injury|yaralanma|n|He has a knee injury.
+interview|mülakat, röportaj|n|I have a job interview.
+journey|yolculuk|n|The journey took five hours.
+knowledge|bilgi|n|Knowledge is power.
+law|yasa|n|It is against the law.
+level|seviye|n|My English level is low.
+lifestyle|yaşam tarzı|n|She has a healthy lifestyle.
+manager|müdür, yönetici|n|The manager is in a meeting.
+member|üye|n|He is a member of the club.
+memory|hafıza, anı|n|I have a good memory.
+method|yöntem|n|This method is easy.
+mistake|hata|n|I made a mistake.
+neighbour|komşu|n|My neighbour is very kind.
+opinion|görüş|n|In my opinion, it is a good plan.
+opportunity|fırsat|n|This is a great opportunity.
+option|seçenek|n|We have two options.
+pain|ağrı, acı|n|I have a pain in my back.
+patient|hasta|n|The doctor sees ten patients a day.
+percentage|yüzde|n|A large percentage of people agree.
+pollution|kirlilik|n|Air pollution is a problem.
+population|nüfus|n|The population of the city is two million.
+position|konum, pozisyon|n|He has a high position.
+possibility|olasılık|n|There is a possibility of rain.
+price|fiyat|n|The price is too high.
+prize|ödül|n|She won the first prize.
+process|süreç|n|Learning is a long process.
+product|ürün|n|This product is new.
+progress|ilerleme|n|You are making good progress.
+quality|kalite|n|The quality of this bag is good.
+quantity|miktar|n|A large quantity of water is needed.
+reason|neden, sebep|n|What is the reason?
+region|bölge|n|It is a hot region.
+research|araştırma|n|Scientists do research.
+result|sonuç|n|The test result is good.
+risk|risk|n|Driving fast is a risk.
+rule|kural|n|Follow the rules.
+salary|maaş|n|His salary is low.
+sample|örnek|n|Here is a free sample.
+scene|sahne, manzara|n|It is my favourite scene.
+section|bölüm|n|Read the first section.
+service|hizmet|n|The service in this hotel is excellent.
+silence|sessizlik|n|There was a long silence.
+society|toplum|n|Society is changing fast.
+solution|çözüm|n|We need a solution.
+source|kaynak|n|The river is a source of water.
+speed|hız|n|The speed limit is fifty.
+success|başarı|n|Hard work leads to success.
+support|destek|n|Thank you for your support.
+surface|yüzey|n|The surface is smooth.
+tradition|gelenek|n|It is a family tradition.
+tourist|turist|n|Many tourists visit Istanbul.
+unemployed|işsiz|adj|He has been unemployed for a year.
+unfair|haksız|adj|The rule is unfair.
+unknown|bilinmeyen|adj|The cause is unknown.
+useful|faydalı|adj|This app is very useful.
+useless|işe yaramaz|adj|This old phone is useless.
+valuable|değerli|adj|Time is valuable.
+various|çeşitli|adj|There are various ways.
+wealthy|zengin|adj|A wealthy man lives here.
+available|müsait, mevcut|adj|Is this room available?
+aware|farkında|adj|I am aware of the problem.
+bright|parlak, zeki|adj|She is a bright student.
+confident|kendinden emin|adj|He feels confident today.
+curious|meraklı|adj|Children are curious.
+delicious|lezzetli|adj|The cake is delicious.
+disappointed|hayal kırıklığına uğramış|adj|I am disappointed with the result.
+embarrassed|utanmış|adj|He felt embarrassed.
+excited|heyecanlı|adj|The kids are excited about the trip.
+exhausted|bitkin|adj|I am exhausted after work.
+generous|cömert|adj|He is a generous man.
+honest|dürüst|adj|She is an honest person.
+independent|bağımsız|adj|She is an independent woman.
+nervous|gergin, endişeli|adj|I am nervous about the exam.
+polite|nazik, kibar|adj|He is always polite.
+proud|gururlu|adj|I am proud of you.
+punctual|dakik|adj|He is always punctual.
+rude|kaba|adj|It is rude to shout.
+selfish|bencil|adj|Do not be selfish.
+serious|ciddi|adj|This is a serious problem.
+shy|utangaç|adj|The shy boy did not speak.
+single|bekâr, tek|adj|She is single.
+suitable|uygun|adj|This job is suitable for you.
+terrible|korkunç|adj|The weather is terrible.
+thin|ince, zayıf|adj|The book is thin.
+thick|kalın|adj|The wall is thick.
+typical|tipik|adj|It is a typical day.
+unusual|alışılmadık|adj|That is an unusual name.
+worried|endişeli|adj|I am worried about my sister.
+`;
+const BAD=/^(fuck\w*|shit\w*|bitch\w*|cum|fornication|slut\w*|whore\w*|dick|cock|pussy|porn\w*|piss\w*|bastard|cunt|tits?|anal)$/i;
+const okEx=e=>!!e&&e.length<=70&&e.split(/\s+/).length<=9&&/^[A-Za-z0-9 ,.'?!;:"-]+$/.test(e)&&!/\b(th|thee|thou|thy|hath|doth|ye|ere|nay)\b/i.test(e);
+const okTr=t=>/^[A-Za-zÇĞİÖŞÜçğıöşüÂâÎîÛû0-9\s'.,\/()-]+$/.test(t);
+function addData(d){const h=new Set(SEED.map(key));let r=0,lv='A1';
+  CORE.split('\n').forEach(l=>{l=l.trim();if(!l)return;if(l[0]=='#'){lv=l.slice(1);return}const p=l.split('|');if(p.length<4||h.has(p[0].toLowerCase()))return;h.add(p[0].toLowerCase());SEED.push([p[0],p[1],p[2],p[3],lv,'',r++])});
+  (d||[]).forEach(w=>{const k=w[0].toLowerCase();if(h.has(k)||BAD.test(k)||w[4]=='A1'||w[4]=='A2'||w[4]=='B1'||!okTr(w[1]))return;h.add(k);if(!okEx(w[3]))w[3]='';SEED.push(w)})}
+Promise.resolve().then(()=>fetch('words.json')).then(r=>{if(!r.ok)throw 0;return r.json()}).then(addData).catch(()=>addData([])).then(()=>{initCaps();if(S.profile){render()}else{startOB()}});
 
 if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
 </script>
