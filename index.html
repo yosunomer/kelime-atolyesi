@@ -1,0 +1,788 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kelime Atölyesi</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#2f5bea">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<style>
+:root{--bg:#f6f5f1;--card:#fff;--ink:#1d1d1b;--mut:#6d6c66;--acc:#2f5bea;--ok:#1f9d55;--bad:#d64545;--line:#e3e1d9}
+@media (prefers-color-scheme:dark){:root{--bg:#161615;--card:#212120;--ink:#f1f0ea;--mut:#a3a29a;--acc:#7b9cff;--ok:#4cc27f;--bad:#f06a6a;--line:#34342f}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+main{max-width:560px;margin:0 auto;padding:16px 16px 90px}
+h1{font-size:20px;margin:4px 0 14px}
+.tabs{position:fixed;bottom:0;left:0;right:0;display:flex;background:var(--card);border-top:1px solid var(--line);z-index:5}
+.tabs button{flex:1;padding:10px 2px;border:0;background:none;color:var(--mut);font:inherit;font-size:11px;cursor:pointer}
+.tabs button.on{color:var(--acc);font-weight:600}
+.tabs button span{display:block;font-size:20px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:12px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stat b{display:block;font-size:26px}
+.stat small{color:var(--mut)}
+button.btn{font:inherit;padding:12px 16px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+button.pri{background:var(--acc);color:#fff;border-color:var(--acc);font-weight:600}
+button.btn:disabled{opacity:.5}
+.row{display:flex;gap:10px}.row>*{flex:1}
+.flash{min-height:230px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;cursor:pointer;user-select:none}
+.flash .w{font-size:32px;font-weight:700}
+.flash .t{font-size:24px;color:var(--acc);margin-top:6px}
+.flash .e{color:var(--mut);margin-top:12px;font-style:italic}
+.flash .p{color:var(--mut);font-size:13px;margin-top:4px}
+.opt{display:block;width:100%;text-align:left;margin-bottom:8px}
+.opt.ok{background:var(--ok);color:#fff;border-color:var(--ok)}
+.opt.bad{background:var(--bad);color:#fff;border-color:var(--bad)}
+input[type=text],input[type=date]{width:100%;font:inherit;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.bar{height:8px;background:var(--line);border-radius:8px;overflow:hidden;margin:6px 0 14px}
+.bar i{display:block;height:100%;background:var(--acc);transition:width .2s}
+.msg{margin:8px 0;font-weight:600}.ok{color:var(--ok)}.no{color:var(--bad)}
+.list div{display:flex;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px solid var(--line)}
+.list small{color:var(--mut)}
+.pill{font-size:12px;padding:2px 8px;border-radius:99px;background:var(--line);color:var(--mut)}
+label{display:block;font-size:13px;color:var(--mut);margin:8px 0 4px}
+.say{background:none;border:0;font-size:20px;cursor:pointer}
+
+.scr{animation:inR .38s cubic-bezier(.2,.8,.2,1) both}
+.scr.back{animation-name:inL}
+@keyframes inR{from{opacity:0;transform:translateX(30px)}to{opacity:1;transform:none}}
+@keyframes inL{from{opacity:0;transform:translateX(-30px)}to{opacity:1;transform:none}}
+@keyframes pop{0%{transform:scale(.5);opacity:0}70%{transform:scale(1.1);opacity:1}100%{transform:scale(1)}}
+@keyframes rise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+.rise{animation:rise .5s cubic-bezier(.2,.8,.2,1) both}
+#ob{position:fixed;inset:0;background:var(--bg);z-index:20;display:none;flex-direction:column;overflow:hidden;padding-top:env(safe-area-inset-top)}
+#ob.on{display:flex}
+.obw{width:100%;max-width:480px;margin:0 auto;flex:1;display:flex;flex-direction:column;padding:12px 20px 20px;min-height:0}
+.obtop{display:flex;align-items:center;gap:12px;height:40px}
+.obtop .bar{flex:1;margin:0}
+.back-b{border:0;background:none;font-size:22px;color:var(--ink);cursor:pointer;width:32px;visibility:hidden}
+.back-b.v{visibility:visible}
+#obc{flex:1;display:flex;flex-direction:column;justify-content:center;overflow-y:auto;min-height:0}
+#obc>.scr{display:flex;flex-direction:column}
+.hero{font-size:72px;text-align:center;animation:float 3s ease-in-out infinite}
+.big{font-size:28px;font-weight:800;line-height:1.2;margin:14px 0 10px}
+.sub{color:var(--mut);font-size:16px}
+.dots{display:flex;gap:6px;justify-content:center;margin:18px 0}
+.dots i{width:7px;height:7px;border-radius:9px;background:var(--line);transition:all .3s}
+.dots i.on{width:22px;background:var(--acc)}
+.cta{width:100%;padding:15px;font-size:17px;border-radius:14px;margin-top:10px}
+.link{background:none;border:0;color:var(--mut);font:inherit;font-size:14px;padding:10px;cursor:pointer;text-decoration:underline}
+.ob-opt{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:15px 16px;margin-bottom:10px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:inherit;cursor:pointer;transition:transform .12s,border-color .15s,background .15s}
+.ob-opt:active{transform:scale(.97)}
+.ob-opt.sel{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 14%,var(--card))}
+.ob-opt .ic{font-size:24px;width:32px;text-align:center}
+.ob-opt small{display:block;color:var(--mut)}
+.badge{width:140px;height:140px;border-radius:50%;margin:0 auto;display:flex;align-items:center;justify-content:center;font-size:52px;font-weight:800;color:#fff;background:var(--acc);animation:pop .6s cubic-bezier(.2,.8,.2,1) both}
+.prow{display:flex;justify-content:space-between;gap:10px;padding:12px 0;border-bottom:1px solid var(--line)}
+.prow span:first-child{color:var(--mut)}.prow span:last-child{font-weight:600;text-align:right}
+.qn{color:var(--mut);font-size:13px;margin-bottom:6px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0}
+.chip{font:inherit;font-size:14px;padding:8px 12px;border-radius:99px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;transition:transform .12s}
+.chip:active{transform:scale(.95)}
+.chip.on{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 16%,var(--card));font-weight:600}
+.story p{font-size:17px;line-height:1.65;margin:10px 0}
+.story mark{background:color-mix(in srgb,var(--acc) 22%,transparent);color:inherit;border-radius:4px;padding:0 2px}
+</style>
+</head>
+<body>
+<div id="ob"><div class="obw"><div class="obtop"><button class="back-b" id="obback" aria-label="Geri">←</button><div class="bar"><i id="obbar" style="width:0"></i></div></div><div id="obc"></div></div></div>
+<main id="app"></main>
+<nav class="tabs" id="tabs"></nav>
+<script>
+const SEED=[
+["abandon","terk etmek","v","He had to abandon his car in the snow."],
+["achieve","başarmak","v","She worked hard to achieve her goals."],
+["advice","tavsiye","n","Can I give you some advice?"],
+["afford","maddi gücü yetmek","v","I can't afford a new phone."],
+["agree","katılmak","v","I agree with you."],
+["allow","izin vermek","v","They don't allow dogs here."],
+["ancient","antik, çok eski","adj","Ancient Rome was a huge empire."],
+["appear","görünmek, ortaya çıkmak","v","A rainbow appeared after the rain."],
+["attend","katılmak, devam etmek","v","I attend English classes every week."],
+["avoid","kaçınmak","v","Try to avoid sugary drinks."],
+["aware","farkında","adj","Are you aware of the problem?"],
+["borrow","ödünç almak","v","Can I borrow your pen?"],
+["brave","cesur","adj","The brave boy saved his friend."],
+["burden","yük, sorumluluk","n","I don't want to be a burden to you."],
+["calm","sakin","adj","Stay calm and breathe slowly."],
+["career","kariyer","n","She has a successful career in medicine."],
+["careful","dikkatli","adj","Be careful with that knife."],
+["challenge","zorluk, meydan okuma","n","Learning a language is a big challenge."],
+["choose","seçmek","v","You can choose any color."],
+["comfortable","rahat","adj","This sofa is very comfortable."],
+["compare","karşılaştırmak","v","Compare the two prices before you buy."],
+["complain","şikayet etmek","v","Stop complaining about the weather."],
+["confident","kendinden emin","adj","He felt confident before the exam."],
+["consider","düşünmek, göz önünde bulundurmak","v","Please consider my offer."],
+["create","yaratmak","v","Artists create beautiful things."],
+["crowded","kalabalık","adj","The bus was crowded this morning."],
+["customer","müşteri","n","The customer asked for a refund."],
+["dangerous","tehlikeli","adj","Swimming here is dangerous."],
+["decide","karar vermek","v","I can't decide what to eat."],
+["deliver","teslim etmek","v","They deliver pizza to your door."],
+["depend","bağlı olmak","v","It depends on the weather."],
+["describe","tarif etmek, anlatmak","v","Can you describe the man you saw?"],
+["develop","geliştirmek","v","Exercise helps develop strong muscles."],
+["difficult","zor","adj","The test was very difficult."],
+["discover","keşfetmek","v","Columbus discovered America."],
+["distance","mesafe","n","The distance between the two cities is 200 km."],
+["effort","çaba","n","It takes effort to learn new words."],
+["employee","çalışan","n","Each employee gets a free lunch."],
+["enough","yeterli","adj","I don't have enough money."],
+["environment","çevre","n","We must protect the environment."],
+["escape","kaçmak","v","The prisoner tried to escape."],
+["exactly","tam olarak","adv","That is exactly what I meant."],
+["expensive","pahalı","adj","This watch is too expensive."],
+["experience","deneyim, tecrübe","n","She has ten years of experience."],
+["explain","açıklamak","v","Please explain how it works."],
+["familiar","tanıdık","adj","Your face looks familiar."],
+["fashion","moda","n","She loves fashion and design."],
+["fear","korku","n","He has a fear of heights."],
+["forget","unutmak","v","Don't forget your keys."],
+["freedom","özgürlük","n","Freedom of speech is important."],
+["gather","toplamak, toplanmak","v","People gathered in the square."],
+["goal","hedef","n","My goal is to speak fluent English."],
+["grow","büyümek, yetiştirmek","v","Plants need water to grow."],
+["habit","alışkanlık","n","Reading is a good habit."],
+["harmful","zararlı","adj","Smoking is harmful to your health."],
+["healthy","sağlıklı","adj","Eat healthy food every day."],
+["honest","dürüst","adj","Please be honest with me."],
+["ignore","görmezden gelmek","v","He ignored my message."],
+["improve","geliştirmek, iyileşmek","v","Your English is improving fast."],
+["invite","davet etmek","v","I invited ten friends to my party."],
+["journey","yolculuk","n","The journey took three hours."],
+["knowledge","bilgi","n","Knowledge is power."],
+["lazy","tembel","adj","I felt lazy on Sunday."],
+["lend","ödünç vermek","v","Could you lend me some money?"],
+["lonely","yalnız (hisseden)","adj","She felt lonely in the big city."],
+["manage","başarmak, yönetmek","v","I managed to finish on time."],
+["mistake","hata","n","Everyone makes mistakes."],
+["notice","fark etmek","v","Did you notice the new sign?"],
+["offer","teklif etmek","v","They offered me a job."],
+["opinion","fikir, görüş","n","What is your opinion about this?"],
+["patient","sabırlı","adj","A good teacher is patient."],
+["peaceful","huzurlu","adj","The lake was quiet and peaceful."],
+["polite","kibar","adj","It is polite to say thank you."],
+["prefer","tercih etmek","v","I prefer tea to coffee."],
+["promise","söz vermek","v","I promise to call you tomorrow."],
+["protect","korumak","v","Helmets protect your head."],
+["realize","fark etmek, anlamak","v","I realized I had lost my wallet."],
+["reduce","azaltmak","v","We need to reduce plastic use."],
+["refuse","reddetmek","v","He refused to answer."],
+["relax","rahatlamak","v","I relax by listening to music."],
+["remember","hatırlamak","v","I remember my first day at school."],
+["require","gerektirmek","v","This job requires a degree."],
+["rescue","kurtarmak","v","Firefighters rescued the cat."],
+["research","araştırma","n","She does research on climate change."],
+["responsible","sorumlu","adj","Who is responsible for this?"],
+["reward","ödül","n","The dog got a reward for good behavior."],
+["safe","güvenli","adj","Is it safe to walk here at night?"],
+["share","paylaşmak","v","Let's share the pizza."],
+["silent","sessiz","adj","The room was completely silent."],
+["succeed","başarılı olmak","v","If you try hard, you will succeed."],
+["suddenly","aniden","adv","Suddenly, the lights went out."],
+["suggest","önermek","v","I suggest taking a taxi."],
+["survive","hayatta kalmak","v","Few animals can survive in the desert."],
+["tradition","gelenek","n","It is a tradition to eat cake on birthdays."],
+["trust","güvenmek","v","I trust my best friend."],
+["unusual","alışılmadık","adj","What an unusual name!"],
+["useful","faydalı","adj","This app is really useful."],
+["valuable","değerli","adj","Time is more valuable than money."],
+["wonder","merak etmek","v","I wonder where he went."],
+["worry","endişelenmek","v","Don't worry, everything will be fine."]
+];
+
+const LV=['A1','A2','B1','B1+','B2','C1'];
+const A2=new Set("advice agree allow borrow careful choose comfortable crowded customer dangerous decide difficult enough expensive explain forget goal grow healthy invite journey lazy lend mistake safe share silent useful worry remember relax prefer promise offer notice calm brave".split(" "));
+const B2=new Set("abandon ancient burden escape gather harmful ignore rescue reward survive tradition unusual valuable require reduce refuse protect".split(" "));
+const X=[
+["bug","hata (yazılımda)","n","We fixed the bug before the release.","B1","cs"],
+["feature","özellik","n","The new feature saves a lot of time.","A2","cs"],
+["update","güncelleme; güncellemek","n/v","Please update the app.","A2","cs"],
+["download","indirmek","v","I downloaded the file yesterday.","A2","cs"],
+["password","şifre","n","Never share your password.","A2","cs"],
+["device","cihaz","n","This app works on any device.","A2","cs"],
+["database","veri tabanı","n","The data is stored in a database.","B1","cs"],
+["network","ağ","n","The network is down.","B1","cs"],
+["privacy","gizlilik","n","Online privacy is very important.","B1","cs"],
+["deploy","yayına almak","v","We deploy the app every Friday.","B2","cs"],
+["framework","çatı, geliştirme çerçevesi","n","React is a popular framework.","B2","cs"],
+["debug","hata ayıklamak","v","It took me an hour to debug the code.","B2","cs"],
+["meeting","toplantı","n","The meeting starts at nine.","A2","biz"],
+["manager","yönetici","n","I'll ask my manager.","A2","biz"],
+["interview","mülakat","n","I have a job interview tomorrow.","A2","biz"],
+["deadline","son teslim tarihi","n","The deadline is next Monday.","B1","biz"],
+["salary","maaş","n","Her salary is paid monthly.","B1","biz"],
+["colleague","iş arkadaşı","n","My colleague helped me.","B1","biz"],
+["budget","bütçe","n","We have a small budget.","B1","biz"],
+["schedule","program, takvim","n","My schedule is full today.","B1","biz"],
+["negotiate","müzakere etmek","v","They negotiated a better price.","B2","biz"],
+["invoice","fatura","n","I sent the invoice yesterday.","B2","biz"],
+["promote","terfi ettirmek","v","She was promoted last year.","B2","biz"],
+["resign","istifa etmek","v","He resigned from his job.","B2","biz"],
+["luggage","bagaj","n","Where is my luggage?","A2","travel"],
+["passport","pasaport","n","Don't forget your passport.","A2","travel"],
+["reservation","rezervasyon","n","I have a reservation for two.","A2","travel"],
+["ticket","bilet","n","One ticket to Izmir, please.","A2","travel"],
+["tourist","turist","n","The city is full of tourists.","A2","travel"],
+["departure","kalkış","n","The departure is at 8 pm.","B1","travel"],
+["delay","gecikme","n","There was a delay at the airport.","B1","travel"],
+["souvenir","hatıra eşya","n","I bought a souvenir for my mom.","B1","travel"],
+["sightseeing","gezi, turistik yerleri gezme","n","We went sightseeing in Rome.","B1","travel"],
+["destination","varış noktası","n","What is your final destination?","B1","travel"],
+["accommodation","konaklama","n","Accommodation here is cheap.","B2","travel"],
+["customs","gümrük","n","We passed customs quickly.","B2","travel"],
+["essay","kompozisyon, makale","n","I have to write an essay.","A2","academic"],
+["assignment","ödev","n","The assignment is due Friday.","B1","academic"],
+["lecture","ders, konferans","n","The lecture was boring.","B1","academic"],
+["scholarship","burs","n","She won a scholarship.","B1","academic"],
+["summarize","özetlemek","v","Summarize the text in two lines.","B1","academic"],
+["conclusion","sonuç","n","In conclusion, we agree.","B1","academic"],
+["source","kaynak","n","Always cite your sources.","B1","academic"],
+["analyze","analiz etmek","v","We analyzed the results.","B2","academic"],
+["evidence","kanıt","n","There is no evidence.","B2","academic"],
+["hypothesis","hipotez","n","The hypothesis was wrong.","B2","academic"],
+["thesis","tez","n","He is writing his thesis.","B2","academic"],
+["approach","yaklaşım","n","We need a new approach.","B2","academic"],
+["grocery","market alışverişi","n","I do the grocery shopping on Sunday.","A2","daily"],
+["neighbor","komşu","n","My neighbor is very kind.","A2","daily"],
+["recipe","tarif","n","Can you share the recipe?","A2","daily"],
+["rent","kira","n","The rent is too high.","A2","daily"],
+["appointment","randevu","n","I have a doctor's appointment.","B1","daily"],
+["laundry","çamaşır","n","I do the laundry on Saturdays.","B1","daily"],
+["queue","sıra","n","There was a long queue.","B1","daily"],
+["receipt","fiş","n","Keep the receipt.","B1","daily"],
+["delivery","teslimat","n","The delivery arrived late.","B1","daily"],
+["commute","işe gidip gelmek","v","I commute by bus.","B2","daily"],
+["chore","ev işi","n","Washing dishes is my least favorite chore.","B2","daily"],
+["bargain","kelepir","n","This jacket was a bargain.","B2","daily"],
+["vital signs","hayati belirtiler","n","Check the patient's vital signs every hour.","B1+","nurs"],
+["blood pressure","kan basıncı","n","Her blood pressure is high.","B1","nurs"],
+["pulse","nabız","n","I can't feel his pulse.","B1","nurs"],
+["temperature","ateş, vücut sıcaklığı","n","Take the patient's temperature.","A2","nurs"],
+["injection","enjeksiyon, iğne","n","The nurse gave him an injection.","B1","nurs"],
+["dressing","pansuman","n","Change the dressing twice a day.","B1+","nurs"],
+["wound","yara","n","Clean the wound carefully.","B1","nurs"],
+["ward","(hastane) servisi","n","She works on the children's ward.","B1","nurs"],
+["shift","vardiya","n","I work the night shift.","B1","nurs"],
+["dose","doz","n","Do not exceed the dose.","B1","nurs"],
+["medication","ilaç tedavisi","n","He takes medication for his heart.","B1+","nurs"],
+["allergy","alerji","n","Does she have any allergies?","B1","nurs"],
+["discharge","taburcu etmek","v","He was discharged on Friday.","B2","nurs"],
+["admit","hastaneye yatırmak","v","They admitted her last night.","B2","nurs"],
+["catheter","kateter","n","The catheter must be sterile.","B2","nurs"],
+["drip","serum, damla","n","He is on a drip.","B1+","nurs"],
+["syringe","enjektör","n","Use a new syringe each time.","B1+","nurs"],
+["bandage","sargı","n","She wrapped a bandage around his arm.","B1","nurs"],
+["stretcher","sedye","n","They carried him on a stretcher.","B1+","nurs"],
+["prescription","reçete","n","I need a prescription for this.","B1","nurs"],
+["hygiene","hijyen","n","Hand hygiene prevents infection.","B1+","nurs"],
+["sterilize","sterilize etmek","v","Sterilize the instruments first.","B2","nurs"],
+["oxygen","oksijen","n","The patient needs oxygen.","B1","nurs"],
+["monitor","izlemek, takip etmek","v","We monitor his condition closely.","B1+","nurs"],
+["fever","ateş","n","The child has a high fever.","A2","nurs"],
+["wheelchair","tekerlekli sandalye","n","He uses a wheelchair.","B1","nurs"],
+["bleed","kanamak","v","The cut began to bleed.","B1","nurs"],
+["swelling","şişlik","n","There is some swelling in her ankle.","B1+","nurs"],
+["dizziness","baş dönmesi","n","Dizziness can be a side effect.","B2","nurs"],
+["patient chart","hasta dosyası","n","Update the patient chart after each visit.","B2","nurs"],
+["side effect","yan etki","n","This drug has few side effects.","B1+","nurs"],
+["bedridden","yatalak","adj","The old man is bedridden.","B2","nurs"],
+["symptom","belirti","n","What are your symptoms?","B1","nurs"],
+["recover","iyileşmek","v","She is recovering well.","B1","nurs"],
+["nausea","mide bulantısı","n","The pills may cause nausea.","B2","nurs"],
+["reluctant","isteksiz","adj","He was reluctant to leave.","C1"],
+["inevitable","kaçınılmaz","adj","Change is inevitable.","C1"],
+["ambiguous","belirsiz, çift anlamlı","adj","The answer was ambiguous.","C1"],
+["mitigate","hafifletmek","v","Trees mitigate the effects of heat.","C1"],
+["scrutiny","sıkı inceleme","n","The plan came under scrutiny.","C1"],
+["resilient","dirençli","adj","Children are often very resilient.","C1"],
+["profound","derin, köklü","adj","It had a profound effect on me.","C1"],
+["undermine","zayıflatmak, baltalamak","v","Rumors undermined his authority.","C1"],
+["arbitrary","keyfi","adj","The rules seem arbitrary.","C1"],
+["coherent","tutarlı","adj","She gave a coherent explanation.","C1"]
+];
+SEED.push(...X);
+const B1P=new Set("challenge complain consider deliver depend describe develop discover environment experience opinion research responsible suggest realize manage deadline colleague budget database privacy conclusion source delivery destination schedule".split(" "));
+SEED.forEach(w=>{if(!w[4])w[4]=A2.has(w[0])?'A2':B2.has(w[0])?'B2':'B1';if(B1P.has(w[0]))w[4]='B1+'});
+const lx=w=>w.l!==undefined?w.l:(w.l=LV.indexOf(w[4]||'B1'));
+const GROUPS=[
+["health","🩺","Sağlık","Tıp, hemşirelik",[["med","Tıp"],["nurs","Hemşirelik",["nurs","med"]]]],
+["eng","⚙️","Mühendislik","Bilgisayar, elektrik, makine…",[["cs","Bilgisayar"],["ee","Elektrik-Elektronik"],["me","Makine"],["ce","İnşaat & Mimarlık"],["ae","Havacılık"],["chem","Kimya"]]],
+["sci","🔬","Bilim","Fizik, biyoloji, matematik…",[["phy","Fizik & Astronomi"],["bio","Biyoloji"],["math","Matematik & İstatistik"],["earth","Yer bilimleri"]]],
+["biz","💼","İş & Hukuk","Finans, işletme, hukuk",[["biz","İş & Finans"],["law","Hukuk & Siyaset"]]],
+["soc","🎨","Sosyal & Sanat","Psikoloji, müzik, spor",[["psy","Psikoloji & Eğitim"],["art","Sanat & Müzik"],["sport","Spor"]]],
+["life","🏠","Günlük hayat","Alışveriş, seyahat, akademik",[["daily","Günlük yaşam"],["travel","Seyahat"],["academic","Akademik"]]]
+];
+const CH={},FN={};
+GROUPS.forEach(g=>g[4].forEach(c=>{CH[c[0]]={inc:c[2]||[c[0]],g:g[0]};FN[c[0]]=c[1]}));
+const fieldOK=(w,f)=>((CH[f]&&CH[f].inc)||[f]).includes(w[5]);
+const DAY=864e5, GAP=[0,1,2,4,8,16];
+let S;
+try{S=JSON.parse(localStorage.getItem('kw1'))}catch(e){}
+S=S||{};
+S.prog=S.prog||{};S.custom=S.custom||[];S.days=S.days||{};S.limit=S.limit||10;S.newToday=S.newToday||{};S.bonus=S.bonus||{};S.stories=S.stories||{};S.profile=S.profile||null;
+if(S.profile&&{tech:'cs',work:'biz'}[S.profile.field])S.profile.field={tech:'cs',work:'biz'}[S.profile.field];
+for(const k in S.prog){const p=S.prog[k];if(!p.s&&(p.b>0||p.d>0))p.s=1}
+let _st=0;
+function flush(){clearTimeout(_st);_st=0;try{localStorage.setItem('kw1',JSON.stringify(S))}catch(e){}}
+function save(){S.ts=Date.now();clearTimeout(_st);_st=setTimeout(flush,400);syMain=true;schedPush()}
+addEventListener('pagehide',flush);
+let _all=null,_alln=-1,_sorted=null;
+const ALL=()=>{const n=SEED.length+S.custom.length;if(_all&&_alln==n)return _all;_alln=n;_sorted=null;return _all=SEED.concat(S.custom)};
+const sortedAll=()=>_sorted||(_sorted=ALL().slice().sort((a,b)=>a[0].localeCompare(b[0])));
+const key=w=>w.k||(w.k=w[0].toLowerCase());
+const Z=Object.freeze({b:0,d:0,u:0});
+const P=w=>S.prog[key(w)]||Z;
+const ld=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const today=()=>ld(new Date());
+const dl=k=>new Date(k+'T00:00:00').toLocaleDateString('tr-TR',{day:'numeric',month:'short'});
+let _pool=null,_psig='';
+function pool(){const pr=S.profile,sg=pr?pr.level+'|'+pr.goal+'|'+pr.field+'|'+ALL().length:'-';if(_pool&&sg==_psig)return _pool;_psig=sg;return _pool=poolRaw()}
+function poolRaw(){
+  const pr=S.profile;if(!pr)return ALL();
+  const pi=LV.indexOf(pr.level),gi=LV.indexOf(pr.goal),lo=Math.max(0,pi-1);
+  let l=SEED.filter(w=>{const i=lx(w);if(i<lo||i>Math.max(gi,pi))return false;return !w[5]||fieldOK(w,pr.field)});
+  if(l.length<30)l=SEED.filter(w=>lx(w)>=lo&&(!w[5]||fieldOK(w,pr.field)));
+  return l.concat(S.custom);
+}
+function mark(w,ok){
+  const p=S.prog[key(w)]||(S.prog[key(w)]={b:0,d:0});p.u=Date.now();syDirty.add(shardOf(key(w)));
+  if(!p.s){p.s=1;p.sd=today();S.newToday[today()]=(S.newToday[today()]||0)+1}
+  p.b=ok?Math.min(5,p.b+1):0;p.d=ok?Date.now()+GAP[p.b]*DAY:0;
+  const t=S.days[today()]||(S.days[today()]={n:0,ok:0});t.n++;if(ok)t.ok++;save();
+}
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let TTS=null,DICT=null,SAMP=null,dcb=null,dst=null,sel=[],reading=false;
+function bsay(t,l){try{const u=new SpeechSynthesisUtterance(t);u.lang=l||'en-US';speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
+function say(t){if(TTS){TTS.speak(t,{language:'en'}).catch(e=>{if(e&&(e.code=='not_granted'||e.code=='unavailable')){TTS=null;bsay(t)}})}else bsay(t)}
+function stopSay(){try{TTS&&TTS.stop()}catch(e){}try{speechSynthesis.cancel()}catch(e){}}
+function sayList(ws){ws=ws.slice(0,30);
+  if(TTS){TTS.speak(ws.flatMap(w=>[{text:w[0],language:'en'},{text:w[1].split(',')[0],language:'tr'}])).catch(e=>{if(e&&(e.code=='not_granted'||e.code=='unavailable')){TTS=null;sayList(ws)}});return}
+  try{speechSynthesis.cancel();ws.forEach(w=>{const a=new SpeechSynthesisUtterance(w[0]);a.lang='en-US';const b=new SpeechSynthesisUtterance(w[1].split(',')[0]);b.lang='tr-TR';speechSynthesis.speak(a);speechSynthesis.speak(b)})}catch(e){}}
+function initCaps(){
+  if(!(window.claude&&claude.use))return;
+  const again=()=>{if(tab=='hist'&&!ob)histTab()};
+  claude.use('tts').then(t=>{TTS=t||null}).catch(()=>{});
+  claude.use('dictation').then(d=>{if(!d)return;DICT=d;d.onPartial(({text})=>dcb&&dcb(text,0));d.onFinal(({text})=>dcb&&dcb(text,1));d.onState(({state})=>dst&&dst(state))}).catch(()=>{});
+  claude.use('sample').then(x=>{SAMP=x||null;again()}).catch(()=>{});
+  initSync();
+}
+const norm=t=>(t.toLowerCase().match(/[a-z']+/g)||[]);
+function streak(){let n=0,d=new Date();if(!S.days[today()])d=new Date(Date.now()-DAY);
+  while(S.days[ld(d)]){n++;d=new Date(d-DAY)}return n}
+function newLeft(){const pr=S.profile;return Math.max(0,((pr&&pr.dailyNew)||5)+(S.bonus[today()]||0)-(S.newToday[today()]||0))}
+function queue(){
+  const now=Date.now();
+  const due=ALL().filter(w=>P(w).s&&P(w).d<=now).sort((a,b)=>P(a).b-P(b).b);
+  const nw=pool().filter(w=>!P(w).s).sort((a,b)=>lx(a)-lx(b)||(a[6]||0)-(b[6]||0));
+  const fl=nw.filter(w=>w[5]),gn=nw.filter(w=>!w[5]),k=newLeft();
+  let nf=Math.min(fl.length,Math.ceil(k/2)),ng=Math.min(gn.length,k-nf);nf=Math.min(fl.length,k-ng);
+  const news=shuf(fl.slice(0,nf).concat(gn.slice(0,ng)));
+  return shuf(due.slice(0,S.limit)).concat(news).slice(0,S.limit);
+}
+const src=()=>{const i=ALL().filter(w=>P(w).s);return i.length>=8?i:pool()};
+const tabs=[["home","🏠","Ana"],["study","🗂️","Kartlar"],["quiz","✅","Test"],["type","⌨️","Yaz"],["words","📚","Kelimeler"],["hist","🗓️","Geçmiş"]];
+let tab="home",ses=null,tdir=1;
+function nav(){document.getElementById('tabs').innerHTML=tabs.map(t=>`<button class="${t[0]==tab?'on':''}" data-t="${t[0]}"><span>${t[1]}</span>${t[2]}</button>`).join('')}
+document.getElementById('tabs').onclick=e=>{const b=e.target.closest('button');if(b){go(b.dataset.t)}};
+function go(t){tdir=tabs.findIndex(x=>x[0]==t)>=tabs.findIndex(x=>x[0]==tab)?1:-1;tab=t;ses=null;render(true)}
+const app=document.getElementById('app');
+function render(anim){app.onclick=null;stopSay();if(reading&&DICT){DICT.stop().catch(()=>{})}nav();({home,study,quiz,type,words,hist:histTab})[tab]();if(anim){app.classList.remove('scr','back');void app.offsetWidth;app.classList.add('scr');if(tdir<0)app.classList.add('back')}}
+
+function home(){
+  const pl=pool(),pr=S.profile||{},now=Date.now();
+  const learned=pl.filter(w=>P(w).b>=3).length, due=ALL().filter(w=>P(w).s&&P(w).d<=now).length;
+  const t=S.days[today()]||{n:0,ok:0};
+  app.innerHTML=`<h1>${pr.name?'Merhaba '+esc(pr.name)+' 👋':'Kelime Atölyesi'}</h1>
+  <div class="card"><div style="display:flex;justify-content:space-between;align-items:center"><b>${pr.level||'?'} → ${pr.goal||'?'}</b><span class="pill">${esc(FN[pr.field]||'')}</span></div>
+   <div class="bar"><i style="width:${Math.min(100,learned/Math.max(1,pl.length)*100)}%"></i></div>
+   <small style="color:var(--mut)">${learned}/${pl.length} kelime öğrenildi · bugün yeni: ${S.newToday[today()]||0}/${(pr.dailyNew||5)+(S.bonus[today()]||0)}</small></div>
+  <div class="grid">
+   <div class="card stat"><b>${streak()} 🔥</b><small>gün üst üste</small></div>
+   <div class="card stat"><b>${t.ok}/${t.n}</b><small>bugün doğru/toplam</small></div>
+   <div class="card stat"><b>${due}</b><small>tekrar bekleyen</small></div>
+   <div class="card stat"><b>${newLeft()}</b><small>bugün kalan yeni kelime</small></div>
+  </div>
+  <button class="btn pri" style="width:100%" data-go="study">Çalışmaya başla</button>
+  <p style="color:var(--mut);font-size:13px">Yanlış bildiğin kelime hemen tekrar gelir; doğru bildikçe aralık 1, 2, 4, 8, 16 güne uzar.</p>
+  <div style="color:var(--mut);font-size:13px">${SY&&SY.ready?(sySt=='err'?'⚠️ Senkron hatası, tekrar denenecek':'☁️ Hesabınla senkron (tüm cihazlarda)'):'📴 Sadece bu cihazda saklanıyor'}</div>
+  <button class="link" id="redo">Seviye ve planı yeniden belirle</button>`;
+  app.onclick=e=>{const g=e.target.closest('[data-go]');if(g)go(g.dataset.go);if(e.target.id=='redo')startOB()};
+}
+
+function study(){
+  if(!ses)ses={q:queue(),i:0,flip:false,ok:0};
+  const s=ses;
+  if(!s.q.length){app.innerHTML=`<div class="card"><h1>Bugünlük hedef tamam 🎉</h1><p>Yarın yeni kelimeler ve tekrarlar seni bekliyor. Devam etmek istersen:</p><button class="btn pri" id="bonus">+5 yeni kelime</button></div>`;
+    document.getElementById('bonus').onclick=()=>{S.bonus[today()]=(S.bonus[today()]||0)+5;save();ses=null;study()};return}
+  if(s.i>=s.q.length){app.innerHTML=`<div class="card"><h1>Oturum bitti</h1><p>${s.ok}/${s.q.length} kelimeyi bildin.</p><button class="btn pri" id="again">Yeni oturum</button>${SAMP?`<button class="btn" id="st2" style="margin-left:8px">✍️ Bugünün hikayesi</button>`:''}</div>`;
+    document.getElementById('again').onclick=()=>{ses=null;study()};
+    const st2=document.getElementById('st2');if(st2)st2.onclick=()=>{sel=[today()];tab='hist';tdir=1;ses=null;render(true);genStory(selWords(),sel.join(','))};return}
+  const w=s.q[s.i];
+  app.innerHTML=`<div class="bar"><i style="width:${s.i/s.q.length*100}%"></i></div>
+  <div class="card flash" id="fl"><div class="w">${esc(w[0])} <button class="say" id="sp" title="Dinle">🔊</button></div>
+  <div class="p">${w[2]}</div>
+  ${s.flip?`<div class="t">${esc(w[1])}</div><div class="e">${esc(w[3])}</div>`:`<div class="p" style="margin-top:20px">Cevap için dokun</div>`}</div>
+  ${s.flip&&DICT?`<button class="btn" id="mic" style="width:100%;margin-bottom:10px">🎤 Söyle</button><div id="mres" class="msg"></div>`:''}
+  ${s.flip?`<div class="row"><button class="btn" id="no">Bilmiyordum</button><button class="btn pri" id="yes">Biliyordum</button></div>`:''}`;
+  document.getElementById('sp').onclick=e=>{e.stopPropagation();say(w[0])};
+  document.getElementById('fl').onclick=()=>{if(!s.flip){s.flip=true;say(w[0]);study()}};
+  if(s.flip){
+    const nx=ok=>{mark(w,ok);if(ok)s.ok++;else s.q.push(w);s.i++;s.flip=false;study()};
+    document.getElementById('yes').onclick=()=>nx(true);
+    const mic=document.getElementById('mic');
+    if(mic)mic.onclick=()=>{const out=document.getElementById('mres');
+      if(reading){DICT.stop().catch(()=>{});return}
+      reading=true;mic.textContent='⏹ Dinliyorum…';let got='';
+      dcb=(t,f)=>{got=t;if(f)DICT.stop().catch(()=>{})};
+      dst=st=>{if(st=='idle'){reading=false;dst=null;dcb=null;mic.textContent='🎤 Söyle';
+        out.className='msg '+(norm(got).includes(w[0].toLowerCase())?'ok':'no');
+        out.textContent=!got?'Ses alınamadı.':norm(got).includes(w[0].toLowerCase())?'✓ Doğru söyledin':'Duyduğum: '+got}};
+      DICT.start().catch(()=>{reading=false;dst=null;dcb=null;mic.textContent='🎤 Söyle';out.textContent='Mikrofon izni verilmedi.'})};
+    document.getElementById('no').onclick=()=>nx(false);
+  }
+}
+
+function quiz(){
+  if(!ses){
+    const all=pool(),qs=shuf(src()).slice(0,10).map(w=>{
+      const dir=Math.random()<.5;
+      const t0=w[1].split(',')[0].trim().toLowerCase(),wrong=[],seen=new Set([t0]);
+      for(const x of shuf(all)){const t=x[1].split(',')[0].trim().toLowerCase();if(x===w||key(x)==key(w)||seen.has(t))continue;seen.add(t);wrong.push(x);if(wrong.length==3)break}
+      return{w,dir,opts:shuf([w].concat(wrong))};
+    });
+    ses={qs,i:0,ok:0,ans:null};
+  }
+  const s=ses;
+  if(s.i>=s.qs.length){app.innerHTML=`<div class="card"><h1>Test bitti</h1><p>${s.ok}/${s.qs.length} doğru.</p><button class="btn pri" id="again">Tekrar</button></div>`;
+    document.getElementById('again').onclick=()=>{ses=null;quiz()};return}
+  const q=s.qs[s.i],ask=q.dir?q.w[0]:q.w[1],pick=o=>q.dir?o[1]:o[0];
+  app.innerHTML=`<div class="bar"><i style="width:${s.i/s.qs.length*100}%"></i></div>
+  <div class="card"><label>${q.dir?'Türkçesi nedir?':'İngilizcesi nedir?'}</label><div style="font-size:26px;font-weight:700;margin-bottom:14px">${esc(ask)}</div>
+  ${q.opts.map((o,i)=>`<button class="btn opt ${s.ans==null?'':o===q.w?'ok':i==s.ans?'bad':''}" data-i="${i}" ${s.ans==null?'':'disabled'}>${esc(pick(o))}</button>`).join('')}
+  ${s.ans!=null?`<div class="e" style="color:var(--mut)">${esc(q.w[3])}</div><button class="btn pri" id="nx" style="width:100%;margin-top:10px">Sonraki</button>`:''}</div>`;
+  app.onclick=e=>{const b=e.target.closest('[data-i]');if(b&&s.ans==null){const ok=q.opts[+b.dataset.i]===q.w;s.ans=+b.dataset.i;if(ok)s.ok++;mark(q.w,ok);say(q.w[0]);quiz()}
+    if(e.target.id=='nx'){s.i++;s.ans=null;quiz()}};
+}
+
+function type(){
+  if(!ses){ses={qs:shuf(src()).slice(0,10),i:0,ok:0,res:null}}
+  const s=ses;
+  if(s.i>=s.qs.length){app.innerHTML=`<div class="card"><h1>Bitti</h1><p>${s.ok}/${s.qs.length} doğru yazdın.</p><button class="btn pri" id="again">Tekrar</button></div>`;
+    document.getElementById('again').onclick=()=>{ses=null;type()};return}
+  const w=s.qs[s.i];
+  app.innerHTML=`<div class="bar"><i style="width:${s.i/s.qs.length*100}%"></i></div>
+  <div class="card"><label>İngilizcesini yaz</label><div style="font-size:24px;font-weight:700;margin-bottom:10px">${esc(w[1])} <span class="pill">${w[2]}</span></div>
+  <input type="text" id="in" autocomplete="off" autocapitalize="off" spellcheck="false" ${s.res?'disabled':''} placeholder="...">
+  ${s.res?`<div class="msg ${s.res=='ok'?'ok':'no'}">${s.res=='ok'?'Doğru!':'Doğrusu: '+esc(w[0])}</div><div class="e" style="color:var(--mut)">${esc(w[3])}</div><button class="btn pri" id="nx" style="width:100%;margin-top:10px">Sonraki</button>`
+  :`<div class="row" style="margin-top:10px"><button class="btn" id="hint">İpucu</button><button class="btn pri" id="chk">Kontrol</button></div>`}</div>`;
+  const inp=document.getElementById('in');if(!s.res)inp.focus();
+  if(s.res){document.getElementById('nx').onclick=()=>{s.i++;s.res=null;type()};return}
+  const chk=()=>{const ok=inp.value.trim().toLowerCase()==w[0].toLowerCase();s.res=ok?'ok':'no';if(ok)s.ok++;mark(w,ok);say(w[0]);type()};
+  document.getElementById('chk').onclick=chk;
+  inp.onkeydown=e=>{if(e.key=='Enter')chk()};
+  document.getElementById('hint').onclick=()=>{inp.value=w[0].slice(0,Math.ceil(w[0].length/3));inp.focus()};
+}
+
+function words(){
+  const list=sortedAll();
+  app.innerHTML=`<h1>Kelimeler (${list.length})</h1>
+  <div class="card"><label>Kendi kelimeni ekle</label>
+   <input type="text" id="ne" placeholder="İngilizce" style="margin-bottom:8px"><input type="text" id="nt" placeholder="Türkçe" style="margin-bottom:8px"><input type="text" id="nx" placeholder="Örnek cümle (isteğe bağlı)" style="margin-bottom:8px">
+   <button class="btn pri" id="add" style="width:100%">Ekle</button></div>
+  <input type="text" id="q" placeholder="Ara..." style="margin-bottom:10px">
+  <div class="card list" id="ls"></div>`;
+  const draw=()=>{const q=document.getElementById('q').value.toLowerCase();
+    const m=list.filter(w=>w[0].toLowerCase().includes(q)||w[1].toLowerCase().includes(q));document.getElementById('ls').innerHTML=`<small style="color:var(--mut)">${m.length} kelime${m.length>150?' (ilk 150 gösteriliyor, aramayı daralt)':''}</small>`+m.slice(0,150)
+    .map(w=>`<div><span><b>${esc(w[0])}</b> <small>${w[2]}</small><br><small>${esc(w[1])}</small></span><span class="pill">${LV[lx(w)]} · ${'●'.repeat(P(w).b)||'yeni'}</span></div>`).join('')};
+  draw();document.getElementById('q').oninput=draw;
+  document.getElementById('add').onclick=()=>{
+    const e=document.getElementById('ne').value.trim(),t=document.getElementById('nt').value.trim(),x=document.getElementById('nx').value.trim();
+    if(!e||!t||ALL().some(w=>key(w)==e.toLowerCase()))return;
+    S.custom.push([e,t,"",x||"","B1"]);save();words()};
+}
+
+function daysMap(){const m={};ALL().forEach(w=>{const p=S.prog[key(w)];if(p&&p.s){const k=p.sd||'0';(m[k]=m[k]||[]).push(w)}});return m}
+function selWords(){const m=daysMap();return sel.flatMap(k=>m[k]||[])}
+const skey=()=>sel.slice().sort().join(',');
+function histTab(){
+  const m=daysMap(),days=Object.keys(m).sort().reverse(),words=selWords();
+  app.innerHTML=`<h1>Geçmiş</h1>
+  <div class="card"><label>Öğrendiğin günler (birden fazla seçebilirsin)</label>
+  <div class="chips">${days.length?days.map(k=>`<button class="chip ${sel.includes(k)?'on':''}" data-d="${k}">${k=='0'?'Tarihsiz':dl(k)} · ${m[k].length}</button>`).join(''):'<small style="color:var(--mut)">Henüz öğrenilen kelime yok. Kartlardan başla.</small>'}</div>
+  <div class="row" style="margin-top:8px"><button class="btn" data-q="1">Bugün</button><button class="btn" data-q="3">3 gün</button><button class="btn" data-q="7">7 gün</button><button class="btn" data-q="0">Hepsi</button></div>
+  <label>Tarih seç</label><input type="date" id="dp"></div>
+  <div class="card"><b>${words.length}</b> kelime seçili
+  <div class="row" style="margin-top:10px"><button class="btn pri" data-a="rev" ${words.length?'':'disabled'}>Tekrar et</button><button class="btn" data-a="listen" ${words.length?'':'disabled'}>🔊 Dinle</button><button class="btn" data-a="story" ${words.length&&SAMP?'':'disabled'}>✍️ Hikaye</button></div>
+  ${SAMP?'':'<small style="color:var(--mut)">Hikaye özelliği yalnızca Claude içinde çalışır.</small>'}</div>
+  <div id="story"></div>`;
+  const dp=document.getElementById('dp');
+  dp.onchange=()=>{if(m[dp.value]){if(!sel.includes(dp.value))sel.push(dp.value);histTab()}else dp.value=''};
+  app.onclick=e=>{
+    const d=e.target.closest('[data-d]');
+    if(d){const k=d.dataset.d;sel=sel.includes(k)?sel.filter(x=>x!=k):sel.concat(k);return histTab()}
+    const q=e.target.closest('[data-q]');
+    if(q){const n=+q.dataset.q;const cut=ld(new Date(Date.now()-(n-1)*DAY));sel=n?days.filter(k=>k!='0'&&k>=cut):days.slice();return histTab()}
+    const a=e.target.closest('[data-a]');if(!a)return;
+    const ws=selWords();if(!ws.length)return;
+    if(a.dataset.a=='rev'){ses={q:shuf(ws),i:0,flip:false,ok:0};tab='study';tdir=1;render(true)}
+    if(a.dataset.a=='listen')sayList(ws);
+    if(a.dataset.a=='story')genStory(ws,skey());
+  };
+  if(S.stories[skey()]&&words.length)showStory(skey());
+}
+let storyBusy=false;
+async function genStory(ws,k){
+  const box=document.getElementById('story');if(!box||!SAMP)return;
+  if(!ws.length){box.textContent='Önce gün seç.';return}
+  if(storyBusy)return;storyBusy=true;
+  const pick=shuf(ws).slice(0,12).map(w=>w[0]),lvl=(S.profile&&S.profile.level)||'A2';
+  box.innerHTML='<div class="card">Hikaye yazılıyor…</div>';
+  try{
+    const r=await SAMP.json(`Write a short, engaging story (70-110 words) in English at CEFR level ${lvl}: grammar and vocabulary must stay simple enough for a ${lvl} learner. Use ALL of these words naturally, in any inflected form: ${pick.join(', ')}. Return only JSON: {"title":"short title","en":"the story","tr":"natural Turkish translation of the story"}`,{modelTier:'quick',cache:false});
+    if(!r||typeof r!='object'||!r.en)throw new Error('bad');
+    S.stories[k]={t:String(r.title||''),en:String(r.en||''),tr:String(r.tr||''),w:pick};
+    const ks=Object.keys(S.stories);if(ks.length>30)delete S.stories[ks[0]];
+    save();showStory(k);
+  }catch(e){const b=document.getElementById('story');if(b)b.innerHTML='<div class="card">Hikaye oluşturulamadı. Biraz sonra tekrar dene.</div>'}
+  finally{storyBusy=false}
+}
+function showStory(k){
+  const st=S.stories[k],box=document.getElementById('story');if(!st||!box)return;
+  box.innerHTML='';const c=document.createElement('div');c.className='card story';
+  const h=document.createElement('b');h.textContent=st.t;c.appendChild(h);
+  const p=document.createElement('p');
+  const ws2=st.w.map(x=>x.replace(/[^a-z]/gi,'')).filter(Boolean);
+  const re=ws2.length?new RegExp('\\b('+ws2.join('|')+')\\w*','gi'):null;
+  let last=0,m;while(re&&(m=re.exec(st.en))){if(!m[0]){re.lastIndex++;continue}p.append(st.en.slice(last,m.index));const mk=document.createElement('mark');mk.textContent=m[0];p.appendChild(mk);last=m.index+m[0].length}
+  p.append(st.en.slice(last));c.appendChild(p);
+  const tr=document.createElement('p');tr.style.cssText='display:none;color:var(--mut);font-size:15px';tr.textContent=st.tr;c.appendChild(tr);
+  const row=document.createElement('div');row.className='row';
+  const mk=(t,f)=>{const b=document.createElement('button');b.className='btn';b.textContent=t;b.onclick=()=>f(b);row.appendChild(b);return b};
+  mk('🔊 Dinle',()=>say(st.en));
+  mk('🇹🇷 Çeviri',()=>{tr.style.display=tr.style.display=='none'?'block':'none'});
+  c.appendChild(row);
+  const res=document.createElement('div');res.className='msg';
+  if(DICT){const r2=document.createElement('div');r2.className='row';r2.style.marginTop='8px';
+    const mb=document.createElement('button');mb.className='btn pri';mb.textContent='🎤 Sesli oku';r2.appendChild(mb);c.appendChild(r2);
+    mb.onclick=()=>{
+      if(reading){DICT.stop().catch(()=>{});return}
+      reading=true;mb.textContent='⏹ Bitir';let acc='',live='';
+      dcb=(t,f)=>{if(f){acc+=' '+t;live=''}else live=t;res.className='msg';res.textContent='Dinliyorum: …'+(acc+' '+live).trim().slice(-120)};
+      dst=state=>{if(state=='idle'){reading=false;dst=null;dcb=null;mb.textContent='🎤 Sesli oku';
+        const said=new Set(norm(acc+' '+live)),want=[...new Set(norm(st.en).filter(x=>x.length>2))];
+        const miss=want.filter(x=>!said.has(x));const pct=want.length?Math.round((want.length-miss.length)/want.length*100):0;
+        res.className='msg '+(pct>=80?'ok':'no');
+        res.textContent=said.size?`Okuma doğruluğu: %${pct}`+(miss.length?` · Eksik/yanlış: ${miss.slice(0,10).join(', ')}`:''):'Ses alınamadı.'}};
+      DICT.start().catch(()=>{reading=false;dst=null;dcb=null;mb.textContent='🎤 Sesli oku';res.textContent='Mikrofon izni verilmedi.'})}}
+  c.appendChild(res);box.appendChild(c);
+}
+
+
+/* ---------- SYNC (db, per person) ---------- */
+let SY=null,syDirty=new Set(),syMain=false,syT=0,syBusy=false,syLast=0,sySt='';
+const NSH=16;
+function shardOf(k){let h=0;for(let i=0;i<k.length;i++)h=(h*31+k.charCodeAt(i))>>>0;return h%NSH}
+function mergeProg(m){let ch=false;for(const k in m){const a=m[k],l=S.prog[k];if(!l||(l.u||0)<a[4]){S.prog[k]={b:a[0],d:a[1],s:a[2]?1:undefined,sd:a[3]||undefined,u:a[4]};ch=true}}return ch}
+function mergeMain(r){let ch=false;
+  if(!r)return false;
+  for(const k in (r.days||{})){const a=r.days[k],l=S.days[k];if(!l||a.n>l.n){S.days[k]={n:a.n,ok:a.ok};ch=true}}
+  for(const k in (r.newToday||{}))if((S.newToday[k]||0)<r.newToday[k]){S.newToday[k]=r.newToday[k];ch=true}
+  for(const k in (r.bonus||{}))if((S.bonus[k]||0)<r.bonus[k]){S.bonus[k]=r.bonus[k];ch=true}
+  const have=new Set(S.custom.map(w=>w[0].toLowerCase()));(r.custom||[]).forEach(w=>{if(!have.has(w[0].toLowerCase())){S.custom.push(w);ch=true}});
+  for(const k in (r.stories||{}))if(!S.stories[k]){S.stories[k]=r.stories[k];ch=true}
+  if(r.ts>(S.ts||0)&&r.profile){if(JSON.stringify(S.profile)!=JSON.stringify(r.profile)){S.profile=r.profile;ch=true}if(r.limit&&S.limit!=r.limit){S.limit=r.limit;ch=true}}
+  else if(!S.profile&&r.profile){S.profile=r.profile;if(r.limit)S.limit=r.limit;ch=true}
+  return ch}
+async function pull(){
+  if(!SY||syBusy)return;syBusy=true;let ch=false;
+  try{
+    const g=async n=>{const x=await SY.db.doc(SY.base+n).get();return x.exists?x.data():null};
+    const docs=await Promise.all([g('main'),...Array.from({length:NSH},(_,i)=>g('p'+i))]);
+    if(mergeMain(docs[0]))ch=true;
+    docs.slice(1).forEach(d=>{if(d&&d.m&&mergeProg(d.m))ch=true});
+    syLast=Date.now();sySt='ok';
+  }catch(e){sySt='err'}
+  syBusy=false;
+  if(ch){_pool=null;flush();afterSync()}
+}
+function afterSync(){
+  if(ob&&S.profile){obEl.classList.remove('on');app.style.display='';document.getElementById('tabs').style.display='';ob=null;tab='home';render(true);return}
+  if(!ob&&(tab=='home'||tab=='hist'||tab=='words'))render();
+}
+function schedPush(){if(!SY||!SY.ready)return;clearTimeout(syT);syT=setTimeout(push,2500)}
+async function push(){
+  if(!SY||!SY.ready||syBusy)return;syBusy=true;
+  try{
+    const sh=[...syDirty];syDirty.clear();
+    for(const i of sh){
+      const ref=SY.db.doc(SY.base+'p'+i),x=await ref.get();
+      if(x.exists&&x.data().m)mergeProg(x.data().m);
+      const m={};for(const k in S.prog){if(shardOf(k)==i){const p=S.prog[k];m[k]=[p.b||0,p.d||0,p.s?1:0,p.sd||'',p.u||0]}}
+      await ref.set({m});
+    }
+    if(syMain){syMain=false;await SY.db.doc(SY.base+'main').set({ts:S.ts||Date.now(),profile:S.profile||null,limit:S.limit,custom:S.custom,days:S.days,newToday:S.newToday,bonus:S.bonus,stories:S.stories});}
+    sySt='ok';
+  }catch(e){sySt='err';syMain=true}
+  syBusy=false;
+}
+async function initSync(){
+  try{
+    const u=await claude.use('user'),db=await claude.use('db');if(!u||!db)return;
+    const id=await u.id();if(!id)return;
+    SY={db,base:'data/users/'+id+'/',ready:false};
+    await pull();
+    SY.ready=true;
+    for(let i=0;i<NSH;i++)syDirty.add(i);syMain=true;
+    await push();
+    if(tab=='home'&&!ob)render();
+  }catch(e){SY=null}
+}
+document.addEventListener('visibilitychange',()=>{if(document.hidden){flush();if(SY&&SY.ready){clearTimeout(syT);push()}}else if(SY&&SY.ready&&Date.now()-syLast>30000)pull()});
+
+/* ---------- ONBOARDING ---------- */
+const TESTS=[
+[["She ___ a student.",["am","is","are","be"],1],
+["I ___ coffee every morning.",["drink","drinks","drinking","drunk"],0],
+["Which word means “köpek”?",["cat","dog","bird","fish"],1],
+["Yesterday we ___ to the cinema.",["go","goes","went","gone"],2],
+["There aren't ___ apples in the bag.",["some","any","a","much"],1],
+["My brother is ___ than me.",["tall","taller","tallest","more tall"],1],
+["If it rains tomorrow, we ___ at home.",["stay","will stay","would stay","stayed"],1],
+["I have lived here ___ 2015.",["for","since","from","during"],1],
+["You ___ smoke in the hospital. It is forbidden.",["must","mustn't","don't have to","needn't"],1],
+["He asked me where ___.",["I lived","did I live","do I live","I do live"],0],
+["The book ___ by millions of people.",["read","is reading","has been read","has read"],2],
+["She is the woman ___ car was stolen.",["who","whose","which","that"],1],
+["If I ___ more time, I would learn another language.",["have","had","will have","would have"],1],
+["The report ___ by the time we arrived.",["was finished","had been finished","has finished","finishes"],1],
+["Despite ___ tired, she kept working.",["be","being","was","she was"],1],
+["Hardly ___ the door when the phone rang.",["he had opened","had he opened","he opened","did he open"],1],
+["Her explanation was so ___ that nobody could follow it.",["lucid","obscure","brief","candid"],1],
+["I wish I ___ that email yesterday.",["didn't send","hadn't sent","wouldn't send","haven't sent"],1]],
+[["My name ___ Ayşe.",["am","is","are","be"],1],
+["Which word means “elma”?",["apple","orange","milk","bread"],0],
+["They ___ at home now.",["is","am","are","be"],2],
+["I'm going to the bank ___ money.",["for get","to get","get","getting"],1],
+["She ___ TV when I called.",["watches","watched","was watching","has watched"],2],
+["This is the ___ film I have ever seen.",["good","better","best","goodest"],2],
+["I ___ to Paris twice.",["have been","was","am","go"],0],
+["If I were you, I ___ that job.",["take","would take","will take","took"],1],
+["He is used to ___ up early.",["get","getting","got","gets"],1],
+["I'd rather you ___ smoke here.",["don't","didn't","won't","not"],1],
+["The meeting ___ because of the storm.",["cancelled","was cancelled","has cancel","cancel"],1],
+["She said she ___ the film before.",["saw","had seen","has seen","sees"],1],
+["By next year, I ___ here for ten years.",["will work","will have worked","have worked","biz"],1],
+["He denied ___ the money.",["to take","taking","take","took"],1],
+["Not only ___ late, but he also forgot the files.",["he was","was he","did he","he did"],1],
+["The policy was widely ___ as ineffective.",["deemed","deeming","deem","deems"],0],
+["Had I known, I ___ differently.",["would act","would have acted","acted","had acted"],1],
+["She was ___ to the idea of moving abroad.",["averse","adverse","aversion","averted"],0]],
+[["I have two ___.",["brother","brothers","brother's","a brother"],1],
+["Which word means “su”?",["water","wine","tea","juice"],0],
+["___ you like pizza?",["Do","Does","Are","Is"],0],
+["There ___ a lot of people in the park yesterday.",["is","are","was","were"],3],
+["I can't come ___ I'm busy.",["because","but","so","or"],0],
+["How ___ water do you drink a day?",["many","much","long","often"],1],
+["He ___ in London since 2010.",["lives","lived","has lived","is living"],2],
+["I'm not sure, but it ___ rain later.",["might","must","should have","can't"],0],
+["The film was so boring ___ I fell asleep.",["that","than","as","which"],0],
+["I look forward to ___ you.",["see","seeing","saw","seen"],1],
+["The more you practice, ___ you get.",["the better","better","the best","best"],0],
+["This is the hotel ___ we stayed last summer.",["where","which","who","what"],0],
+["If she ___ harder, she would have passed.",["studied","had studied","studies","would study"],1],
+["I'd like to ___ a complaint about the service.",["do","make","take","give"],1],
+["It's high time we ___ a decision.",["make","made","will make","would make"],1],
+["The new law will ___ into force next month.",["come","go","get","take"],0],
+["He is renowned ___ his generosity.",["for","of","with","by"],0],
+["Seldom ___ such a beautiful view.",["I have seen","have I seen","I had seen","I did see"],1]]
+];
+const NQ=18;
+const LDESC={A1:"Başlangıç: temel kelimelerle ve basit cümlelerle başlıyoruz.",A2:"Temel: basit günlük konuşmalar için bir tabanın var.",B1:"Orta: günlük konularda derdini anlatabiliyorsun.","B1+":"Orta+: konuşmayı sürdürüyor, görüşünü açıklayabiliyorsun.",B2:"Orta üstü: akıcı konuşmaya yakınsın.",C1:"İleri: karmaşık metinleri ve fikirleri rahat kullanıyorsun."};
+const GOALS={A2:["🌱","Temel iletişim"],B1:["🚶","Günlük hayatta rahat"],"B1+":["🧗","Rahat konuşma, görüş belirtme"],B2:["🚀","Akıcı, iş ve okul için yeterli"],C1:["🏆","İleri düzey"]};
+const TIMES=[[4,"1 ay","Yoğun tempo"],[13,"3 ay","Dengeli"],[26,"6 ay","Rahat tempo"],[52,"1 yıl","Uzun vadeli"]];
+const MINS=[[5,"5 dk","Hafif"],[10,"10 dk","Önerilen"],[20,"20 dk","Ciddi"],[30,"30 dk","Yoğun"]];
+const cur=()=>TESTS[ob.tn];
+const STEPS=['i1','i2','i3',...Array.from({length:NQ},(_,i)=>'t'+i),'result','name','goal','time','field','branch','daily','plan'];
+let ob=null;
+const obEl=document.getElementById('ob'),obc=document.getElementById('obc');
+function startOB(){ob={i:0,tn:0,back:false,a:{test:[],name:S.profile?.name||''},lock:false};obEl.classList.add('on');document.getElementById('tabs').style.display='none';app.style.display='none';obRender()}
+function obGo(i,back){ob.i=i;ob.back=!!back;obRender()}
+function lvlFromScore(n){return n<=3?'A1':n<=6?'A2':n<=9?'B1':n<=12?'B1+':n<=15?'B2':'C1'}
+function obRender(){
+  const st=STEPS[ob.i],a=ob.a;let h='';
+  document.getElementById('obbar').style.width=(ob.i/(STEPS.length-1)*100)+'%';
+  document.getElementById('obback').classList.toggle('v',ob.i>0&&st!='result'&&st!='plan'&&!(st=='t0'&&ob.tn>0)&&!(st=='name')&&!(st=='i1'));
+  const dots=n=>`<div class="dots">${[0,1,2].map(i=>`<i class="${i==n?'on':''}"></i>`).join('')}</div>`;
+  const opt=(id,ic,t,sm,sel)=>`<button class="ob-opt rise ${sel?'sel':''}" data-v="${id}" style="animation-delay:${.05*(ob._n=(ob._n||0)+1)}s"><span class="ic">${ic}</span><span><b>${t}</b>${sm?`<small>${sm}</small>`:''}</span></button>`;
+  ob._n=0;
+  if(st=='i1')h=`<div class="hero">📖</div><div class="big">Kelime Atölyesi'ne hoş geldin</div><p class="sub">İngilizce kelimeleri sana özel bir planla, kısa ve düzenli tekrarlarla öğrenirsin. Önce seni tanıyıp planı ona göre kuracağız.</p>${dots(0)}<button class="btn pri cta" data-act="next">Devam</button>`;
+  if(st=='i2')h=`<div class="hero">🧭</div><div class="big">Önce seviyeni ölçeceğiz</div><p class="sub">15 kısa soru, kolaydan zora doğru. Avrupa dil ölçeği (A1–C1) kullanılır. Bu bir not değil, sadece başlangıç noktan; bilmediğin soruda tahmin etmek yerine “Bilmiyorum”u seç.</p>${dots(1)}<button class="btn pri cta" data-act="next">Devam</button>`;
+  if(st=='i3')h=`<div class="hero">🎯</div><div class="big">Sonra birkaç şey soracağız</div><p class="sub">Hedef seviyen, ne kadar sürede ulaşmak istediğin, ilgi alanın ve günlük ayıracağın süre. Bunlarla hangi kelimelerin, hangi sırayla ve günde kaç tane geleceğini belirleriz. Bilgilerin sadece bu cihazda kalır.</p>${dots(2)}<button class="btn pri cta" data-act="next">Seviye testini başlat</button><button class="link" data-act="manual">Seviyemi biliyorum, testi atla</button>`;
+  if(/^t\d+$/.test(st)){const n=+st.slice(1),q=cur()[n];
+    h=`<div class="qn">Test ${ob.tn+1}/3 · Soru ${n+1} / ${NQ}</div><div style="font-size:23px;font-weight:700;margin-bottom:18px">${esc(q[0])}</div>${q[1].map((o,i)=>opt(i,'',esc(o),'',a.test[n]===i).replace('<span class="ic"></span>','')).join('')}<button class="link" data-v="-1">Bilmiyorum</button>`}
+  if(st=='manual')h=`<div class="big">Seviyeni seç</div>${LV.map((l,i)=>opt(l,'',l,LDESC[l].split(': ')[1])).join('')}`;
+  if(st=='result'){const sc=a.test.reduce((n,v,i)=>n+(v===cur()[i][2]?1:0),0);a.score=sc;a.level=lvlFromScore(sc);
+    h=`<div class="sub" style="text-align:center">Seviyen</div><div style="margin:14px 0"><div class="badge">${a.level}</div></div><div style="text-align:center;font-size:18px;margin-bottom:6px"><b id="cnt">0</b> / ${NQ} doğru</div><p class="sub rise" style="text-align:center;animation-delay:.5s">${LDESC[a.level]}</p><p class="sub rise" style="text-align:center;font-size:13px;animation-delay:.7s">Kısa bir testtir, resmi sınav sonucu yerine geçmez; planı bu noktadan başlatırız.</p><button class="btn pri cta rise" style="animation-delay:.8s" data-act="next">Devam</button>${ob.tn<2?`<button class="link rise" style="animation-delay:.9s" data-act="retest">Bu seviyede olduğumu düşünmüyorum</button>`:''}`}
+  if(st=='name')h=`<div class="big">Sana nasıl hitap edelim?</div><p class="sub">İstersen boş geçebilirsin.</p><input type="text" id="nm" value="${esc(a.name||'')}" placeholder="Adın" style="margin:16px 0;font-size:18px" autocomplete="off"><button class="btn pri cta" data-act="name">Devam</button>`;
+  if(st=='goal'){const pi=LV.indexOf(a.level);const gs=Object.keys(GOALS).filter(g=>LV.indexOf(g)>pi);if(!gs.length)gs.push('C1');
+    h=`<div class="big">Hangi seviyeye çıkmak istiyorsun?</div><p class="sub" style="margin-bottom:14px">Şu an ${a.level}.</p>${gs.map(g=>opt(g,GOALS[g][0],g,GOALS[g][1],a.goal==g)).join('')}`}
+  if(st=='time')h=`<div class="big">Bu hedefe ne kadar sürede ulaşmak istiyorsun?</div><p class="sub" style="margin-bottom:14px">Süre kısaldıkça günlük yeni kelime sayısı artar.</p>${TIMES.map(t=>opt(t[0],'⏳',t[1],t[2],a.weeks==t[0])).join('')}`;
+  if(st=='field')h=`<div class="big">Hangi alanda İngilizce lazım?</div><p class="sub" style="margin-bottom:14px">Alana özel kelimeler ve günlük kullanım kelimeleri birlikte gelir.</p>${GROUPS.map(g=>opt(g[0],g[1],g[2],g[3],a.group==g[0])).join('')}`;
+  if(st=='branch'){const g=GROUPS.find(x=>x[0]==a.group);h=`<div class="big">${g[2]} içinde hangi dal?</div><p class="sub" style="margin-bottom:14px">Daha sonra değiştirebilirsin.</p>${g[4].map(c=>opt(c[0],g[1],c[1],'',a.field==c[0])).join('')}`}
+  if(st=='daily')h=`<div class="big">Günde ne kadar ayırabilirsin?</div><p class="sub" style="margin-bottom:14px">Düzenli olmak, uzun çalışmaktan daha önemli.</p>${MINS.map(m=>opt(m[0],'⏱️',m[1],m[2],a.mins==m[0])).join('')}`;
+  if(st=='plan'){const gi=LV.indexOf(a.goal),pi=LV.indexOf(a.level);
+    const tmp=S.profile;S.profile={level:a.level,goal:a.goal,field:a.field};const pl=pool().length;S.profile=tmp;
+    a.dailyNew=Math.max(3,Math.min(30,Math.max(8,a.mins*2),Math.ceil(pl/(a.weeks*7)*1.3)));
+    const rows=[["Seviye",`${a.level} → ${a.goal}`],["Süre",(TIMES.find(t=>t[0]==a.weeks)||[,''])[1]],["Alan",FN[a.field]],["Kelime havuzu",pl+" kelime"],["Günlük yeni kelime",a.dailyNew],["Günlük süre",a.mins+" dk"]];
+    h=`<div class="hero" style="font-size:56px">✅</div><div class="big" style="text-align:center">${a.name?esc(a.name)+', planın':'Planın'} hazır</div><div class="card" style="margin-top:8px">${rows.map((r,i)=>`<div class="prow rise" style="animation-delay:${.1+i*.1}s"><span>${r[0]}</span><span>${r[1]}</span></div>`).join('')}</div><button class="btn pri cta rise" style="animation-delay:.8s" data-act="finish">Başla</button>`}
+  obc.innerHTML=`<div class="scr ${ob.back?'back':''}">${h}</div>`;
+  ob.lock=false;
+  if(st=='result'){const el=document.getElementById('cnt'),t0=performance.now(),to=a.score;(function f(t){const p=Math.min(1,(t-t0)/900);el.textContent=Math.round(to*p);if(p<1)requestAnimationFrame(f)})(t0)}
+  if(st=='name'){const i=document.getElementById('nm');setTimeout(()=>i.focus(),350);i.onkeydown=e=>{if(e.key=='Enter')document.querySelector('[data-act=name]').click()}}
+}
+obc.onclick=e=>{
+  if(!ob||ob.lock)return;
+  const st=STEPS[ob.i],a=ob.a;
+  const act=e.target.closest('[data-act]');
+  if(act){const k=act.dataset.act;
+    if(k=='next')obGo(ob.i+1);
+    if(k=='retest'){ob.tn++;a.test=[];obGo(STEPS.indexOf('t0'));return}
+    if(k=='manual'){ob.manual=true;STEPS.splice(3,0,'manual');obGo(3)}
+    if(k=='name'){a.name=document.getElementById('nm').value.trim().slice(0,20);obGo(ob.i+1)}
+    if(k=='finish'){
+      S.profile={name:a.name,level:a.level,goal:a.goal,weeks:a.weeks,field:a.field,mins:a.mins,dailyNew:a.dailyNew};
+      S.limit=Math.max(8,a.mins*2);save();
+      obEl.classList.remove('on');app.style.display='';document.getElementById('tabs').style.display='';
+      const mi=STEPS.indexOf('manual');if(mi>-1)STEPS.splice(mi,1);ob=null;tab='home';tdir=1;render(true)}
+    return}
+  const v=e.target.closest('[data-v]');if(!v)return;
+  ob.lock=true;const val=v.dataset.v;
+  if(/^t\d+$/.test(st)){a.test[+st.slice(1)]=+val;}
+  else if(st=='manual'){a.level=val;a.score=0;}
+  else if(st=='goal')a.goal=val;
+  else if(st=='time')a.weeks=+val;
+  else if(st=='field')a.group=val;
+  else if(st=='branch')a.field=val;
+  else if(st=='daily')a.mins=+val;
+  if(v.classList.contains('ob-opt'))v.classList.add('sel');
+  setTimeout(()=>{
+    if(!ob)return;
+    if(st=='manual'){obGo(STEPS.indexOf('name'))}
+    else obGo(ob.i+1)},260);
+};
+document.getElementById('obback').onclick=()=>{if(!ob||ob.i==0)return;let i=ob.i-1;if(STEPS[i]=='result')i=2;if(STEPS[i]=='manual')i=2;obGo(i,true)};
+
+Promise.resolve().then(()=>fetch('words.json')).then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{const h=new Set(SEED.map(key));d.forEach(w=>{if(!h.has(w[0]))SEED.push(w)})}).catch(()=>{}).then(()=>{initCaps();if(S.profile){render()}else{startOB()}});
+
+if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
+</script>
+</body>
+</html>
